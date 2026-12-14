@@ -1,0 +1,18 @@
+function showVideo(id){const v=state.videos.find(v=>v.id===id);modal(`<h2>${esc(v.title)}</h2><p>${esc(v.summary)}</p>${v.note?`<div class="notice"><strong>あなたのメモ</strong><p>${esc(v.note)}</p></div>`:''}${v.source?`<p><a href="${esc(v.source)}" target="_blank" rel="noopener noreferrer">元の動画を開く</a></p>`:''}${v.answer?sourceLinks(v.answer.sources)+sourceLinks(v.answer.searchLinks):''}${v.answer?.searchSuggestions?'<iframe id="savedSearchSuggestions" title="Google検索の候補" sandbox="allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe>':''}${state.tasks.some(t=>t.videoId===id)?`<h3>実践リスト</h3>${taskList(state.tasks.filter(t=>t.videoId===id))}`:''}`);if($('#savedSearchSuggestions'))$('#savedSearchSuggestions').srcdoc=v.answer.searchSuggestions;bind()}
+async function upload(){
+ if(busy)return;
+ modal('<h2>動画を取り込む</h2><p class="muted">まず動画を確認して、あなたの目的を聞きます。</p><form id="uploadForm"><fieldset class="import-modes"><legend>取り込み方法</legend><label><input type="radio" name="importMode" value="link" checked> リンク</label><label><input type="radio" name="importMode" value="file"> ファイル</label></fieldset><div id="linkFields"><label>動画リンク<input id="source" class="field" type="url" maxlength="2048" placeholder="https://www.youtube.com/shorts/…" required></label><details class="quiet-details"><summary>対応リンク</summary><p class="muted">Instagram / YouTube / TikTok / Facebook / X。非公開・ログインが必要な動画は読み取れません。</p></details></div><div id="fileFields" hidden><label>動画ファイル<input id="file" class="field" type="file" accept="video/mp4,video/webm,video/quicktime" disabled></label><p class="muted">MP4・MOV・WebM / 最大12MB</p></div><label>AIへのメモ（任意）<textarea id="note" class="field" rows="2" maxlength="1000" placeholder="例：初心者です。この動画の方法を使って、毎日10分で英語を勉強したい。"></textarea></label><p class="muted">リンクはSupadataで分析し、目的に合わせた回答はGoogleで作成します。</p><button class="primary" id="analyze">動画を確認する</button><p id="status" role="status"></p></form>');
+ let mode='link';
+ document.querySelectorAll('[name="importMode"]').forEach(el=>el.onchange=()=>{mode=el.value;$('#linkFields').hidden=mode!=='link';$('#fileFields').hidden=mode!=='file';$('#source').disabled=mode!=='link';$('#source').required=mode==='link';$('#file').disabled=mode!=='file';$('#file').required=mode==='file';$('#status').textContent=''});
+ $('#uploadForm').onsubmit=async e=>{
+  e.preventDefault();if(busy)return;
+  const source=mode==='link'?$('#source').value.trim():'',note=$('#note').value.trim(),f=$('#file').files[0];
+  if(mode==='link'&&!/^https:\/\//i.test(source))return toast('HTTPSの動画リンクを入力してください');
+  if(mode==='file'&&(!f||!f.size||f.size>12*1024*1024))return toast('12MB以内の動画を選んでください');
+  const form=new FormData();if(mode==='link')form.append('url',source);else form.append('video',f);form.append('stage','observe');form.append('note',note);form.append('goals',JSON.stringify(state.goals.map(g=>g.title)));
+  busy=true;$('#uploadForm').querySelectorAll('input,textarea,button').forEach(el=>el.disabled=true);$('#status').className='';$('#status').textContent=mode==='link'?'リンク先の動画を読み取り、メモを参考に分析しています…':'動画を送信・分析しています…';
+  try{const data=await analyzeVideo(form,source);draft={observation:data,source,note,history:[],choice:null};$('#modal').close();chooseIntent()}
+  catch(err){if($('#status')){$('#status').textContent=err.name==='TimeoutError'?'時間がかかりすぎています。短い動画で再試行してください。':err.message;$('#status').className='error'}}
+  finally{busy=false;if($('#uploadForm')){$('#uploadForm').querySelectorAll('input,textarea,button').forEach(el=>el.disabled=false);$('#source').disabled=mode!=='link';$('#file').disabled=mode!=='file'}}
+ }
+}
