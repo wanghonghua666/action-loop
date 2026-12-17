@@ -14,6 +14,8 @@ const svg=name=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 function taskList(tasks){return tasks.map(t=>`<div class="agenda-item ${t.done?'is-done':''}"><span class="agenda-time">${t.time?esc(t.time):'未定'}</span><button class="agenda-copy" data-task-open="${t.id}"><strong>${esc(t.title)}</strong><small>${page==='detail'&&t.date?'<span>'+esc(t.date)+'</span>':''}<span>${t.minutes}分</span><span>${esc(skillOf(t))}</span>${t.goalId?'<span>'+esc(state.goals.find(g=>g.id===t.goalId)?.title||'プラン')+'</span>':''}</small></button><button class="check ${t.done?'checked':''}" data-complete="${t.id}" aria-label="${esc(t.title)}を${t.done?'未完了に戻す':'完了する'}">${t.done?'✓':''}</button></div>`).join('')}
 
 function bind(){
+ if($('#closet'))$('#closet').onclick=()=>showCloset();
+ if($('#quickAdd'))$('#quickAdd').onclick=()=>quickTask();
  if($('#person'))$('#person').onclick=editPerson;
  if($('#suggestion'))$('#suggestion').onclick=acceptStep;
  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>navigate(b.dataset.go));document.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{selectedGoal=b.dataset.goal;navigate('detail')});document.querySelectorAll('[data-task-open]').forEach(b=>b.onclick=()=>taskModal(state.tasks.find(t=>t.id===b.dataset.taskOpen)));document.querySelectorAll('[data-complete]').forEach(b=>b.onclick=()=>{const t=state.tasks.find(t=>t.id===b.dataset.complete);toggle(t.id,!t.done)});document.querySelectorAll('[data-video]').forEach(b=>b.onclick=()=>showVideo(b.dataset.video));document.querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{selectedDate=b.dataset.date;if(page==='home')navigate('calendar');else render()});document.querySelectorAll('[data-new]').forEach(b=>b.onclick=newIdea)}
@@ -50,7 +52,8 @@ $('#modal').addEventListener('cancel',e=>{e.preventDefault();if(!busy)closeModal
 document.fonts.ready.then(()=>document.documentElement.dataset.fontsLoaded=String(document.fonts.check('16px "Noto Sans JP"','今日')));
 
 function skillOf(t){
- if(t.skill)return t.skill;
+ if(t.skill)return /^(fashion|时尚|時尚|ファッション)$/i.test(t.skill)?'ファッション':t.skill;
+ if(/コーデ|着こなし|古着|服作り|服を作|服飾|ファッション|服のデザイン|穿搭|服装设计|fashion|outfit/i.test(t.title))return 'ファッション';
  const groups=[
   [/作曲|楽曲|音楽|ギター|音乐|beat/i,'音楽制作'],
   [/料理|ご飯|朝食|夕食|做饭|cook/i,'料理'],
@@ -82,13 +85,13 @@ function lifeHome(tasks){
  <span class="identity"><b>${esc(p.name||'マイプロフィール')}</b><span>Lv. ${level}</span></span>
  <span class="xpLine"><i style="width:${xp%30000/300}%"></i></span>
  <span class="xpText">${xp.toLocaleString()} XP</span>
- <img src="/companion.svg" alt="" class="buddy">
+ ${dressed(styleStats().worn)}
  <span class="medals">${(p.badges||[]).map(s=>'<span>'+esc(s)+'</span>').join('')||'<span>＋ 実績を追加</span>'}</span>
  </button>
- <details class="skills"><summary>スキル <span>${skills.length?esc(skills[0][0])+' · '+skills[0][1]+' XP':'記録を見る'}</span></summary>
- ${skills.map(([s,n])=>`<p>${esc(s)} <b>Lv. ${1+Math.floor(Math.sqrt(n/60))}　${n} XP</b></p>`).join('')||'<p>予定を完了すると、ここに記録されます。</p>'}
+ ${closetBar()}<details class="skills"><summary>スキル <span>${skills.length?esc(skills[0][0])+' · '+skills[0][1]+' XP':'記録を見る'}</span></summary>
+ ${skills.map(([s,n])=>`<p>${esc(s)} <b>Lv. ${s==='ファッション'?Math.floor(Math.sqrt(n/10)):1+Math.floor(Math.sqrt(n/60))}　${n} XP</b></p>`).join('')||'<p>予定を完了すると、ここに記録されます。</p>'}
  <small>完了した予定の1分を1 XPとして記録します。時間とスキルは予定から変更できます。</small></details>
- </section><div class="dayTitle"><h1>今日</h1><span>${date}</span><b>${tasks.filter(t=>t.done).length} / ${tasks.length}</b></div>`;
+ </section><div class="dayTitle"><h1>今日</h1><span>${date}</span><b>${tasks.filter(t=>t.done).length} / ${tasks.length}</b><button id="quickAdd" aria-label="今日の予定を追加">＋</button></div>`;
 }
 function editPerson(){
  const {p}=growth();
@@ -107,7 +110,7 @@ function nextStep(tasks){
  const last=tasks.filter(t=>t.done).sort((a,b)=>String(b.completedAt).localeCompare(String(a.completedAt)))[0];
  if(!last)return '';
  const next=tasks.find(t=>!t.done&&last.goalId&&t.goalId===last.goalId)||tasks.find(t=>!t.done);
- const ideas={__proto__:null,'音楽制作':'好きな曲のリズムを8小節まねる','料理':'今日のレシピに一工夫加える','英語':'覚えた単語で例文を3つ作る','プログラミング':'小さな機能にテストを1つ書く','自転車':'新しいルートを走る','コミュニケーション':'友達にお礼のメッセージを送る'};
+ const ideas={__proto__:null,'ファッション':'手持ちの服で新しいコーデを試す','音楽制作':'好きな曲のリズムを8小節まねる','料理':'今日のレシピに一工夫加える','英語':'覚えた単語で例文を3つ作る','プログラミング':'小さな機能にテストを1つ書く','自転車':'新しいルートを走る','コミュニケーション':'友達にお礼のメッセージを送る'};
  const title=next?.title||ideas[skillOf(last)]||skillOf(last)+'で学んだことをメモする';
  return `<button class="nextStep" ${next?'data-task-open="'+esc(next.id)+'"':'id="suggestion"'}><small>次の一歩${next?'':' · 明日の提案'}</small><strong>${esc(title)}</strong></button>`;
 }
@@ -119,6 +122,66 @@ function acceptStep(){
   if(state.tasks.some(t=>t.date===date&&t.title===title))return toast('すでに追加されています');
   if(commit(()=>state.tasks.push({id:crypto.randomUUID(),title,date,time:'',done:false,minutes:10,skill:skillOf(state.tasks.filter(t=>t.done&&t.date===dayKey()).sort((a,b)=>String(b.completedAt).localeCompare(String(a.completedAt)))[0])}))){
    closeModal();selectedDate=date;navigate('calendar')
+  }
+ };
+}
+
+function pieces(){
+ return [
+  {id:'plain',name:'ホワイト',level:0,cost:0,art:''},
+  {id:'blue',name:'ブルー T',level:1,cost:10,art:'<path fill="#275df4" d="M6 12h2v1h4v-1h2v1h2v2h-2v2H6v-2H4v-2h2Z"/>'},
+  {id:'stripe',name:'ボーダー',level:2,cost:30,art:'<path fill="#162d50" d="M4 13h12v1H4zm2 2h8v1H6zm0 2h8v1H6Z"/>'},
+  {id:'denim',name:'デニムセット',level:3,cost:60,art:'<path fill="#334f83" d="M6 12h3v6H6v-1H3v-3h1v-1h2Zm8 0h-3v6h3v-1h3v-3h-1v-1h-2Z"/><path fill="#1e3049" d="M6 17h8v3h-3v-2H9v2H6Z"/><path fill="#eabc73" d="M7 14h1v1H7zm5 0h1v1h-1Z"/>'},
+  {id:'cap',name:'サンセット',level:4,cost:90,art:'<path fill="#df4938" d="M7 1h6v1h2v2h3v1H4V4h1V2h2ZM6 12h8v1h2v3h-2v1H6v-1H4v-3h2Z"/><path fill="#ffdf93" d="M9 2h2v1H9Zm-2 12h6v1H7Z"/>'}
+ ];
+}
+function styleStats(){
+ const {skills,xp}=growth(),points=new Map(skills).get('ファッション')||0;
+ const level=Math.floor(Math.sqrt(points/10));
+ const catalog=pieces(),owned=catalog.filter(x=>!x.cost||state.clothes?.includes(x.id));
+ const balance=xp-owned.reduce((sum,x)=>sum+x.cost,0);
+ const worn=owned.find(x=>x.id===state.outfit&&level>=x.level)||catalog[0];
+ return {level,points,balance,worn,owned};
+}
+function dressed(item){
+ return `<span class="buddy"><img src="/companion.svg" alt=""><svg viewBox="0 0 20 22" shape-rendering="crispEdges" aria-hidden="true">${item.art}</svg></span>`;
+}
+function closetBar(){
+ const s=styleStats();
+ return `<button id="closet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8 4 2 7l2 5 3-1v9h10v-9l3 1 2-5-6-3a4 4 0 0 1-8 0Z"/></svg>クローゼット <span>Fashion Lv.${s.level}　·　${s.balance} C　›</span></button>`;
+}
+function choosePiece(id){
+ const s=styleStats(),item=pieces().find(x=>x.id===id);
+ if(!item||s.level<item.level)return false;
+ const bought=s.owned.some(x=>x.id===id);
+ if(!bought&&s.balance<item.cost)return false;
+ return commit(()=>{
+  if(!bought)(state.clothes??=[]).push(id);
+  state.outfit=id;
+ });
+}
+function showCloset(selected=styleStats().worn.id){
+ const s=styleStats(),all=pieces(),item=all.find(x=>x.id===selected);
+ const owned=s.owned.some(x=>x.id===selected),locked=item.level>s.level;
+ const message=locked?'Fashion Lv.'+item.level+' で解放':s.worn.id===selected?'着用中':owned?'着替える':s.balance<item.cost?'あと '+(item.cost-s.balance)+' C':item.cost+' C で購入して着る';
+ modal(`<div class="ward"><h2>クローゼット</h2>
+ <div class="tryOn"><b>Fashion Lv.${s.level}</b><span>${s.balance} C</span>${dressed(item)}<strong>${item.name}</strong></div>
+ <progress value="${s.points-10*s.level**2}" max="${10*(2*s.level+1)}"></progress>
+ <small>${s.points} XP　·　次のレベルまで ${10*(s.level+1)**2-s.points} XP</small>
+ <div class="rack">${all.map(x=>`<button data-piece="${x.id}" aria-pressed="${x.id===selected}">${dressed(x)}${x.name}<small>${s.level<x.level?'Lv.'+x.level:s.owned.some(y=>y.id===x.id)?'所持':' '+x.cost+' C'}</small></button>`).join('')}</div>
+ <button class="primary" id="wear" ${locked||s.worn.id===selected||(!owned&&s.balance<item.cost)?'disabled':''}>${message}</button>
+ <button class="text-action" id="fashionTask">＋ コーデを考える予定を追加</button>
+ <p>着こなしの研究や服作りで、1分につき1 Fashion XP。すべての予定で1分につき1コイン（C）を獲得。購入は仮想コインのみ。完了を取り消すと残高がマイナスになる場合があります。</p></div>`,true);
+ document.querySelectorAll('[data-piece]').forEach(b=>b.onclick=()=>showCloset(b.dataset.piece));
+ $('#wear').onclick=()=>{if(choosePiece(selected)){closeModal();render();toast(item.name+'に着替えました')}};
+ $('#fashionTask').onclick=()=>quickTask('明日のコーデを考える');
+}
+function quickTask(title=''){
+ modal(`<h2>今日の予定</h2><form id="quick"><label>やること<input class="field" name="title" required maxlength="120" value="${esc(title)}" placeholder="例：古着の着こなしを研究する"></label><label>時間（分）<input class="field" name="minutes" type="number" min="1" max="1440" value="10" required></label><button class="primary">追加する</button></form>`);
+ $('#quick').onsubmit=e=>{
+  e.preventDefault();const f=new FormData(e.target),title=f.get('title').trim();
+  if(title&&commit(()=>state.tasks.push({id:crypto.randomUUID(),title,minutes:+f.get('minutes'),date:dayKey(),done:false}))){
+   closeModal();render();$('#app .agenda')?.scrollIntoView({block:'nearest'});
   }
  };
 }

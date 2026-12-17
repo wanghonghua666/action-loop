@@ -34,3 +34,24 @@ test('manual skill takes priority over inferred category',()=>{
  assert.equal(app.skillOf({title:'友達と料理',skill:'交流'}),'交流');
  assert.equal(app.skillOf({title:'自転車'}),'自転車');
 });
+test('general XP cannot buy clothes, try-on does not spend, undo hides locked items',()=>{
+ const t={title:'コーデを考える',minutes:10,done:false};
+ const app=fixture([{title:'英語',minutes:60000,done:true},t]);
+ app.commit=change=>{change();return true};
+ assert.equal(app.choosePiece('blue'),false);
+ assert.equal(app.styleStats().level,0);
+ t.done=true;
+ assert.equal(app.styleStats().level,1);
+ assert.equal(app.choosePiece('blue'),true);
+ assert.equal(app.styleStats().balance,60000);
+ app.choosePiece('plain');app.choosePiece('blue');
+ assert.equal(app.styleStats().balance,60000);
+ t.done=false;
+ assert.equal(app.styleStats().worn.id,'plain');
+ assert.equal(app.choosePiece('blue'),false);
+});
+test('only deliberate fashion activity earns fashion XP',()=>{
+ const app=fixture([]);
+ assert.equal(app.skillOf({title:'服を買う'}),'日常生活');
+ assert.equal(app.skillOf({title:'古着の着こなし研究'}),'ファッション');
+});
