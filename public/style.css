@@ -77,16 +77,17 @@ body,.field,button{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",
 .shell:has(.life) .brand{padding-top:9px;color:#232f44}
 .shell:has(.life) main{padding-top:7px}
 .life,.life~.agenda,.nextStep{background:white;border-radius:24px;overflow:hidden;box-shadow:0 2px 6px #20376506}
-#person{display:flex;position:relative;flex-direction:column;align-items:center;width:100%;padding:16px 16px 12px;isolation:isolate;color:#1b2f48;background:radial-gradient(ellipse at 52% 86%,#fff 0%,transparent 55%),linear-gradient(162deg,#d2e7ff,#e7efff 48%,#d7d9fb)}
-#person:before,#person:after{content:"";position:absolute;z-index:-1;bottom:-38px;left:-25%;height:114px;width:125%;background:#ffffff80;border-radius:50%;transform:rotate(8deg)}
-#person:after{left:10%;transform:rotate(-10deg);background:#ffffff99}
+#person{display:flex;position:relative;flex-direction:column;align-items:center;width:100%;padding:16px 16px 12px;isolation:isolate;color:#182f50;background:linear-gradient(#d6edff,#8abef9 55%,#a3d7ff 77%,#8fceba 77%,#bce4cb)}
+#person:before,#person:after{content:"";position:absolute;z-index:-1;pointer-events:none}
+#person:before{inset:0;background:#ffffff87;clip-path:polygon(0 45%,6% 45%,6% 42%,12% 42%,12% 38%,21% 38%,21% 41%,25% 41%,25% 45%,31% 45%,31% 48%,0 48%,0 100%,100% 100%,100% 34%,96% 34%,96% 30%,91% 30%,91% 27%,83% 27%,83% 31%,78% 31%,78% 34%,71% 34%,71% 37%,100% 37%,100% 100%,0 100%)}
+#person:after{bottom:0;width:100%;height:38%;background:#76b6ad;clip-path:polygon(0 0,8% 0,8% 9%,17% 9%,17% 18%,24% 18%,24% 26%,32% 26%,32% 40%,66% 40%,66% 32%,77% 32%,77% 21%,88% 21%,88% 11%,94% 11%,94% 6%,100% 6%,100% 41%,0 41%)}
 .identity,.xpLine,.xpText{align-self:flex-start}
 .identity{display:flex;align-items:center;gap:9px;max-width:100%;text-align:left;font-size:15px}
 .identity span{font-size:12px;font-weight:700;background:#ffffffc9;padding:3px 9px;border-radius:16px;white-space:nowrap}
 .xpLine{background:#34488018;width:88px;height:5px;border-radius:8px;margin:9px 0 4px;overflow:hidden}
 .xpLine i{display:block;height:100%;background:#2375ec}
 .xpText{font-size:11px;color:#435777}
-.buddy{width:118px;height:126px;margin:-18px 0 8px;filter:drop-shadow(0 9px 6px #435da12b)}
+.buddy{width:120px;height:132px;margin:-6px 0 10px;image-rendering:pixelated}
 .medals{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
 .medals span{background:#ffffffeb;color:#355074;box-shadow:0 2px 8px #34508b12;border-radius:18px;padding:6px 11px;font-size:12px;font-weight:600}
 .skills{padding:0 18px;font-size:14px}
@@ -104,4 +105,4 @@ body,.field,button{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",
 .nextStep strong{display:block;margin-top:5px;color:#192940}
 .life~.empty-state{padding:18px 8px}
 .life~.empty-state .empty-symbol{display:none}
-@media(prefers-reduced-motion:no-preference){.buddy{animation:breathe 4s ease-in-out infinite;transform-origin:center bottom}@keyframes breathe{50%{transform:translateY(-3px) scaleY(1.012)}}}
+@media(prefers-reduced-motion:no-preference){.buddy{animation:pixelIdle 3s steps(1) infinite}@keyframes pixelIdle{50%{transform:translateY(-2px)}}}
