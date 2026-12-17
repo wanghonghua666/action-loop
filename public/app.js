@@ -14,6 +14,13 @@ const svg=name=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 function taskList(tasks){return tasks.map(t=>`<div class="agenda-item ${t.done?'is-done':''}"><span class="agenda-time">${t.time?esc(t.time):'未定'}</span><button class="agenda-copy" data-task-open="${t.id}"><strong>${esc(t.title)}</strong><small>${page==='detail'&&t.date?'<span>'+esc(t.date)+'</span>':''}<span>${t.minutes}分</span><span>${esc(skillOf(t))}</span>${t.goalId?'<span>'+esc(state.goals.find(g=>g.id===t.goalId)?.title||'プラン')+'</span>':''}</small></button><button class="check ${t.done?'checked':''}" data-complete="${t.id}" aria-label="${esc(t.title)}を${t.done?'未完了に戻す':'完了する'}">${t.done?'✓':''}</button></div>`).join('')}
 
 function bind(){
+ const tray=$('#trayToggle');
+ if(tray)tray.onclick=()=>{
+  const open=tray.getAttribute('aria-expanded')!=='true';
+  tray.setAttribute('aria-expanded',String(open));
+  $('#dailyLog').scrollTop=0;
+ };
+ 
  if($('#wave')){
   $('#wave').onclick=()=>cheer();
   $('#gear').onclick=()=>$('#settings').click();
@@ -108,7 +115,7 @@ function lifeHome(tasks){
  <div class="sideKeys">${['目標','資格','スキル'].map((s,i)=>`<button id="key${i}"><svg viewBox="0 0 24 24" stroke="#694929" stroke-width="1.5" fill="none" stroke-linejoin="round">${icons[i]}</svg>${s}</button>`).join('')}</div>
  <button id="ribbon">${p.badges?.[0]?`<small>✓ 取得済み</small><strong>${esc(p.badges[0])}</strong>`:'＋ 資格を追加'}</button>
  </section>
- <div class="dayTitle"><h1>今日の予定</h1><span>${date}</span><b>${tasks.filter(t=>t.done).length} / ${tasks.length}</b><button id="quickAdd" aria-label="今日の予定を追加">＋</button></div><section class="logbook">`;
+ <div class="dayTitle"><button id="trayToggle" aria-expanded="false" aria-controls="dailyLog"><strong>今日の予定</strong><span>${date}</span><b>${tasks.filter(t=>t.done).length} / ${tasks.length}</b><em>一覧</em></button><button id="quickAdd" aria-label="今日の予定を追加">＋</button></div><section id="dailyLog" class="logbook">`;
 }
 function cheer(reward=''){
  const actor=$('.actor');if(!actor)return;

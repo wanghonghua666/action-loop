@@ -121,9 +121,9 @@ body,.field,button{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",
 .focusNew{display:block;width:100%;font-size:14px;border-bottom:1px solid #eaeef5}
 .dayTitle #quickAdd{padding:0;font-size:21px;min-height:30px}
 .shell:has(.fieldScene){height:100dvh;min-height:0;overflow:hidden;position:relative;isolation:isolate;background:#82cbfa;color:#533835}
-.shell:has(.fieldScene):before{content:"";position:absolute;inset:0;background:url(/campus.webp) center/100% 100%;image-rendering:pixelated;z-index:-1}
+.shell:has(.fieldScene):before{content:"";position:absolute;inset:0;background:url(/campus.webp?v=pixel5) center/100% 100%;image-rendering:pixelated;z-index:-1}
 .shell:has(.fieldScene) .brand{display:none}
-.shell:has(.fieldScene) main{display:grid;grid-template-rows:1fr 40px clamp(160px,25dvh,262px);padding:env(safe-area-inset-top) 0 calc(77px + env(safe-area-inset-bottom));height:100%;overflow:hidden}
+.shell:has(.fieldScene) main{display:grid;grid-template-rows:minmax(0,1fr) 36px 65px;padding:env(safe-area-inset-top) 0 calc(77px + env(safe-area-inset-bottom));height:100%;overflow:hidden}
 .fieldScene{position:relative;min-height:0;isolation:isolate}
 .shell:has(.fieldScene) button{font-weight:800;transition:transform .16s cubic-bezier(.2,1.9,.5,1)}
 .shell:has(.fieldScene) button:active{transform:scale(.92) translateY(2px);filter:brightness(1.13)}
@@ -219,14 +219,14 @@ body,.field,button{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",
 .shell:has(.fieldScene) nav svg{stroke-width:2.4;filter:drop-shadow(0 2px 0 #0002)}
 body:has(.fieldScene) #toast{bottom:calc(85px + env(safe-area-inset-bottom))}
 @media(max-height:680px){
- .shell:has(.fieldScene) main{grid-template-rows:minmax(0,1fr) 38px 25dvh}
+ .shell:has(.fieldScene) main{grid-template-rows:minmax(0,1fr) 36px 65px}
  .sideKeys{gap:5px;top:calc(50% + 50px)}
  .sideKeys button{height:40px;width:47px}
  .sideKeys svg{height:19px}
  .actor{height:calc(100% - 117px)}
  .logbook .agenda-item{padding-block:1px}
 }
-@media(max-height:560px){
+@media(max-height:440px){
  .shell:has(.fieldScene) main{grid-template-rows:245px 40px 175px;overflow:auto}
  .shell:has(.fieldScene) nav{position:fixed;left:50%;transform:translateX(-50%)}
  .shell:has(.fieldScene):before{height:320px}
@@ -245,7 +245,7 @@ body{background:#c8e5fb}
 .shell nav button{font-weight:800;font-size:11px;transition:transform .16s cubic-bezier(.2,1.8,.5,1)}
 .shell nav button.active{box-shadow:inset 0 0 0 2px #fff9,0 4px var(--base),0 0 0 2px #fff8,0 5px 10px #45355c55}
 .shell:has(.screen){position:relative;isolation:isolate;background:transparent}
-.shell:has(.screen):before{content:"";position:fixed;inset:0;margin:auto;width:min(480px,100vw);background:url(/campus.webp) center/100% 100%;image-rendering:pixelated;z-index:-1}
+.shell:has(.screen):before{content:"";position:fixed;inset:0;margin:auto;width:min(480px,100vw);background:url(/campus.webp?v=pixel5) center/100% 100%;image-rendering:pixelated;z-index:-1}
 .shell:has(.screen) main{padding:calc(15px + env(safe-area-inset-top)) 12px calc(98px + env(safe-area-inset-bottom))}
 .shell:has(.screen) nav{background:none;backdrop-filter:none;border:0;padding:10px 12px max(10px,env(safe-area-inset-bottom));gap:9px}
 .screen,dialog{--deep:#7139ac;--light:#cc8dff;--mid:#9958ea;--ink:#493352}
@@ -312,4 +312,46 @@ dialog#modal .field:focus{outline:2px solid #ffad41}
 .launch span{flex:1;font-size:14px;font-weight:800}
 .launch small{display:block;font-size:11px;color:#866748;margin-top:4px;font-weight:500}
 @media(prefers-reduced-motion:no-preference){.launch button{animation:arrive .32s backwards}.launch button:nth-child(2){animation-delay:.055s}.launch button:nth-child(3){animation-delay:.11s}@keyframes arrive{from{opacity:0;transform:translateY(12px)}}}
-@media(max-height:560px){.shell:has(.fieldScene):before{height:100%}}
+@media(max-height:440px){.shell:has(.fieldScene):before{height:100%}}
+
+/* The scene owns all remaining height. Only the agenda expands. */
+.fieldScene{--hud:100px;container-type:size}
+.fieldScene .heads{padding:5px 10px 4px}
+.fieldScene .focusCard{margin:1px 10px}
+.fieldScene .focusCard header{height:47px}
+.fieldScene .focusDetail{padding:2px 0}
+.fieldScene .focusDetail strong{font-size:14px;line-height:1.2}
+.fieldScene .focusDetail small{line-height:1.3}
+.fieldScene .focusDetail progress{height:8px;margin:3px 0}
+.fieldScene .actor{width:100%;height:calc(100% - var(--hud));bottom:0;display:grid;place-items:center;aspect-ratio:auto}
+.fieldScene #wave{height:min(100%,105vw,504px);width:100%;min-height:0}
+.fieldScene .actor>i{left:23%;width:54%;bottom:max(2%,calc(50% - min(47vw,226px)));height:7%}
+.fieldScene .sideKeys{top:calc(50% + var(--hud)/2);right:5px;gap:8px}
+.fieldScene .sideKeys button{width:43px;height:44px;border-radius:14px}
+.fieldScene #ribbon{bottom:3%;max-width:25%;padding:4px}
+.shell .dayTitle{padding:0 6px 0 10px;gap:6px}
+#trayToggle{display:flex;align-items:center;gap:7px;flex:1;color:white;text-shadow:inherit;padding:0;min-height:32px;font-size:11px}
+#trayToggle strong{font-size:14px}
+#trayToggle b{margin-left:auto}
+#trayToggle em{font-size:11px;font-style:normal}
+#trayToggle em:after{content:' ▴'}
+#trayToggle[aria-expanded=true] em{font-size:0}
+#trayToggle[aria-expanded=true] em:after{content:'閉じる ▾';font-size:11px}
+#dailyLog{position:relative;z-index:2;padding:3px 6px;background:#fffdf6}
+#app:has(#trayToggle[aria-expanded=false]) #dailyLog{overflow:hidden}
+#app:has(#trayToggle[aria-expanded=false]) #dailyLog :is(.agenda-item:not(:first-child),.backlog,.nextStep,.empty-state h2,.empty-state p){display:none}
+#app:has(#trayToggle[aria-expanded=false]) #dailyLog .agenda-copy strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app:has(#trayToggle[aria-expanded=false]) #dailyLog .agenda-copy small{flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
+#dailyLog .empty-state{padding:0;margin:0}
+#dailyLog .empty-state button{min-height:39px;margin:5px 0;padding:7px 15px}
+.shell:has(.fieldScene) main{position:relative}
+#app:has(#trayToggle[aria-expanded=true]) :is(.dayTitle,#dailyLog){position:absolute;left:0;right:0;z-index:5}
+#app:has(#trayToggle[aria-expanded=true]) .dayTitle{height:38px;top:32%}
+#app:has(#trayToggle[aria-expanded=true]) #dailyLog{top:calc(32% + 38px);bottom:calc(78px + env(safe-area-inset-bottom));overflow:auto}
+#app:has(#trayToggle[aria-expanded=true]) .actor,#app:has(#trayToggle[aria-expanded=true]) .sideKeys,#app:has(#trayToggle[aria-expanded=true]) #ribbon{visibility:hidden}
+@media(max-height:680px){
+ .shell:has(.fieldScene) main{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+ .shell:has(.fieldScene) nav button{min-height:46px;padding:2px}
+ .fieldScene .sideKeys button{height:39px;width:40px}
+}
+@media(max-height:440px){.fieldScene{--hud:98px}.shell:has(.fieldScene) main{grid-template-rows:254px 36px 65px}}
