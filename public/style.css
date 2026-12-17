@@ -69,3 +69,39 @@ dialog[data-closing]::backdrop{animation-duration:340ms}
 @keyframes trace-loop{from{stroke-dashoffset:315}to{stroke-dashoffset:0}}
 }
 @media(hover:hover){.primary:hover,.nav-add:hover{filter:brightness(1.08)}.plan-card:hover,.agenda-copy:hover,.week-strip button:hover{color:var(--blue)}}
+
+/* Growth home */
+:root{--blue:#1768ce}
+body,.field,button{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}
+.shell:has(.life){background:#f4f6fa}
+.shell:has(.life) .brand{padding-top:9px;color:#232f44}
+.shell:has(.life) main{padding-top:7px}
+.life,.life~.agenda,.nextStep{background:white;border-radius:24px;overflow:hidden;box-shadow:0 2px 6px #20376506}
+#person{display:flex;position:relative;flex-direction:column;align-items:center;width:100%;padding:16px 16px 12px;isolation:isolate;color:#1b2f48;background:radial-gradient(ellipse at 52% 86%,#fff 0%,transparent 55%),linear-gradient(162deg,#d2e7ff,#e7efff 48%,#d7d9fb)}
+#person:before,#person:after{content:"";position:absolute;z-index:-1;bottom:-38px;left:-25%;height:114px;width:125%;background:#ffffff80;border-radius:50%;transform:rotate(8deg)}
+#person:after{left:10%;transform:rotate(-10deg);background:#ffffff99}
+.identity,.xpLine,.xpText{align-self:flex-start}
+.identity{display:flex;align-items:center;gap:9px;max-width:100%;text-align:left;font-size:15px}
+.identity span{font-size:12px;font-weight:700;background:#ffffffc9;padding:3px 9px;border-radius:16px;white-space:nowrap}
+.xpLine{background:#34488018;width:88px;height:5px;border-radius:8px;margin:9px 0 4px;overflow:hidden}
+.xpLine i{display:block;height:100%;background:#2375ec}
+.xpText{font-size:11px;color:#435777}
+.buddy{width:118px;height:126px;margin:-18px 0 8px;filter:drop-shadow(0 9px 6px #435da12b)}
+.medals{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.medals span{background:#ffffffeb;color:#355074;box-shadow:0 2px 8px #34508b12;border-radius:18px;padding:6px 11px;font-size:12px;font-weight:600}
+.skills{padding:0 18px;font-size:14px}
+.skills summary{cursor:pointer;line-height:46px;font-weight:600}
+.skills summary span,.skills p b{float:right;font-size:12px;font-weight:500;color:#526580;max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.skills small{display:block;padding:10px 0 16px;color:#626c80;clear:both}
+.dayTitle{display:flex;align-items:baseline;gap:10px;margin:20px 2px 11px;font-size:13px;color:#647088}
+.dayTitle h1{font-size:26px;margin:0;color:#172134}
+.dayTitle b{margin-left:auto}
+.life~.agenda{padding:0 16px}
+.life~.agenda .agenda-item{padding:16px 0;gap:9px}
+.life~.agenda .agenda-item:last-child{border:0}
+.life~.agenda .agenda-copy strong{font-size:16px}
+.nextStep{display:block;text-align:left;padding:16px 18px;width:100%;margin:14px 0;color:#165db6}
+.nextStep strong{display:block;margin-top:5px;color:#192940}
+.life~.empty-state{padding:18px 8px}
+.life~.empty-state .empty-symbol{display:none}
+@media(prefers-reduced-motion:no-preference){.buddy{animation:breathe 4s ease-in-out infinite;transform-origin:center bottom}@keyframes breathe{50%{transform:translateY(-3px) scaleY(1.012)}}}
