@@ -123,7 +123,7 @@ body,.field,button{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",
 .shell:has(.fieldScene){height:100dvh;min-height:0;overflow:hidden;position:relative;isolation:isolate;background:#82cbfa;color:#533835}
 .shell:has(.fieldScene):before{content:"";position:absolute;inset:0;background:url(/campus.webp) center/100% 100%;image-rendering:pixelated;z-index:-1}
 .shell:has(.fieldScene) .brand{display:none}
-.shell:has(.fieldScene) main{display:grid;grid-template-rows:1fr 40px clamp(166px,30dvh,295px);padding:env(safe-area-inset-top) 0 calc(77px + env(safe-area-inset-bottom));height:100%;overflow:hidden}
+.shell:has(.fieldScene) main{display:grid;grid-template-rows:1fr 40px clamp(160px,25dvh,262px);padding:env(safe-area-inset-top) 0 calc(77px + env(safe-area-inset-bottom));height:100%;overflow:hidden}
 .fieldScene{position:relative;min-height:0;isolation:isolate}
 .shell:has(.fieldScene) button{font-weight:800;transition:transform .16s cubic-bezier(.2,1.9,.5,1)}
 .shell:has(.fieldScene) button:active{transform:scale(.92) translateY(2px);filter:brightness(1.13)}
@@ -147,12 +147,18 @@ body,.field,button{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",
 .focusDetail progress::-webkit-progress-bar{background:#e5dcd4}
 .focusDetail progress::-webkit-progress-value{background:linear-gradient(90deg,#00bccd,#78de49,#ffdb18);box-shadow:inset 0 3px #ffffff65}
 .focusDetail span{display:none}
-.sideKeys{position:absolute;top:calc(50% + 53px);right:12px;transform:translateY(-50%);display:grid;gap:9px}
-.sideKeys button{flex-direction:column;width:55px;height:51px;border-radius:16px;font-size:10px}
+.sideKeys{position:absolute;top:calc(50% + 53px);right:7px;transform:translateY(-50%);display:grid;gap:9px}
+.sideKeys button{flex-direction:column;width:48px;height:49px;border-radius:16px;font-size:10px}
 .sideKeys svg{height:25px;width:25px;filter:drop-shadow(0 2px white)}
 #ribbon{position:absolute;bottom:10px;left:12px;max-width:30%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;background:linear-gradient(#98e33c,#39a532);color:white;border:2px solid white;box-shadow:0 3px #318332;border-radius:6px 20px 20px 6px;font-size:11px;min-height:32px;text-shadow:0 1px 2px #226e17}
-#ribbon:before{content:'★ ';color:#ffed7d}
-.actor{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);height:min(70%,calc(100% - 126px),64vw);aspect-ratio:10/11}
+#ribbon{left:6px;bottom:8px;max-width:26%;border-radius:11px;padding:5px 7px;background:linear-gradient(#5fcf49,#258d41);text-align:left}
+#ribbon small,#ribbon strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ribbon small{font-size:10px;line-height:1.3;color:#fffbd7}
+#ribbon strong{font-size:11px;line-height:1.5}
+#ribbon,#wave{touch-action:manipulation}
+.actor .buddy{pointer-events:none}
+.fieldScene .heads,.fieldScene .focusCard{position:relative;z-index:1}
+.actor{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:min(calc(100% - 116px),91vw,437px);aspect-ratio:10/11;width:auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 .actor>i{position:absolute;bottom:1%;left:15%;width:70%;height:10%;border-radius:100%;background:#652e4952;filter:blur(2px)}
 #wave,.actor .buddy{width:100%;height:100%;margin:0;display:block;padding:0;overflow:visible}
 .actor .buddy{animation:none;filter:drop-shadow(0 3px #8299bb) drop-shadow(0 1px 5px #2e519288);transform-origin:50% 95%}
@@ -185,7 +191,7 @@ body,.field,button{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",
 @keyframes raisedR{35%,63%{transform:rotate(-123deg)}}
 @keyframes kick{45%{transform:rotate(40deg)}}
 @keyframes shrink{45%{transform:scale(.52);opacity:.4}}
-@keyframes leap{0%,100%{transform:none}16%{transform:scale(1.1,.8)}31%{transform:translateY(-16%) scale(.95,1.08)}46%{transform:translateY(-25%) rotate(-4deg)}70%{transform:scale(1.13,.81)}85%{transform:scale(.98,1.05)}}
+@keyframes leap{0%,100%{transform:none}16%{transform:scale(1.1,.8)}31%{transform:translateY(-8%) scale(.97,1.03)}46%{transform:translateY(-13%) rotate(-4deg)}70%{transform:scale(1.13,.81)}85%{transform:scale(.98,1.05)}}
 @keyframes score{0%{opacity:0;transform:translate(-50%,0) scale(.3)}30%{opacity:1;transform:translate(-50%,-110%) scale(1.2)}75%{opacity:1;transform:translate(-50%,-130%)}100%{opacity:0;transform:translate(-50%,-175%)}}
 @keyframes burst{0%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(145deg)}}
 }
@@ -213,11 +219,11 @@ body,.field,button{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",
 .shell:has(.fieldScene) nav svg{stroke-width:2.4;filter:drop-shadow(0 2px 0 #0002)}
 body:has(.fieldScene) #toast{bottom:calc(85px + env(safe-area-inset-bottom))}
 @media(max-height:680px){
- .shell:has(.fieldScene) main{grid-template-rows:minmax(0,1fr) 38px 29dvh}
+ .shell:has(.fieldScene) main{grid-template-rows:minmax(0,1fr) 38px 25dvh}
  .sideKeys{gap:5px;top:calc(50% + 50px)}
  .sideKeys button{height:40px;width:47px}
  .sideKeys svg{height:19px}
- .actor{height:min(61%,calc(100% - 123px))}
+ .actor{height:calc(100% - 117px)}
  .logbook .agenda-item{padding-block:1px}
 }
 @media(max-height:560px){

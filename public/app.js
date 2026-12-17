@@ -106,7 +106,7 @@ function lifeHome(tasks){
  <g class="torso"><path d="M6 12h8v6H6z"/><path class="armL" d="M4 13h2v1H5v3H3v-3h1Z"/><path class="armR" d="M16 13h-2v1h1v3h2v-3h-1Z"/>
  <path class="face" d="M7 1h6v1h2v2h1v5h-1v1h-2v1H7v-1H5V9H4V4h1V2h2Z"/></g></svg></button></div>
  <div class="sideKeys">${['目標','資格','スキル'].map((s,i)=>`<button id="key${i}"><svg viewBox="0 0 24 24" stroke="#694929" stroke-width="1.5" fill="none" stroke-linejoin="round">${icons[i]}</svg>${s}</button>`).join('')}</div>
- <button id="ribbon">${esc(p.badges?.[0]||'資格を追加')}</button>
+ <button id="ribbon">${p.badges?.[0]?`<small>✓ 取得済み</small><strong>${esc(p.badges[0])}</strong>`:'＋ 資格を追加'}</button>
  </section>
  <div class="dayTitle"><h1>今日の予定</h1><span>${date}</span><b>${tasks.filter(t=>t.done).length} / ${tasks.length}</b><button id="quickAdd" aria-label="今日の予定を追加">＋</button></div><section class="logbook">`;
 }
