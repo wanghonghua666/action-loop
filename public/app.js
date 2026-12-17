@@ -14,7 +14,7 @@ const svg=name=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 function taskList(tasks){return tasks.map(t=>`<div class="agenda-item ${t.done?'is-done':''}"><span class="agenda-time">${t.time?esc(t.time):'未定'}</span><button class="agenda-copy" data-task-open="${t.id}"><strong>${esc(t.title)}</strong><small>${page==='detail'&&t.date?'<span>'+esc(t.date)+'</span>':''}<span>${t.minutes}分</span><span>${esc(skillOf(t))}</span>${t.goalId?'<span>'+esc(state.goals.find(g=>g.id===t.goalId)?.title||'プラン')+'</span>':''}</small></button><button class="check ${t.done?'checked':''}" data-complete="${t.id}" aria-label="${esc(t.title)}を${t.done?'未完了に戻す':'完了する'}">${t.done?'✓':''}</button></div>`).join('')}
 
 function bind(){
- if($('#closet'))$('#closet').onclick=()=>showCloset();
+ if($('#focusEdit'))$('#focusEdit').onclick=focusEditor;
  if($('#quickAdd'))$('#quickAdd').onclick=()=>quickTask();
  if($('#person'))$('#person').onclick=editPerson;
  if($('#suggestion'))$('#suggestion').onclick=acceptStep;
@@ -85,10 +85,10 @@ function lifeHome(tasks){
  <span class="identity"><b>${esc(p.name||'マイプロフィール')}</b><span>Lv. ${level}</span></span>
  <span class="xpLine"><i style="width:${xp%30000/300}%"></i></span>
  <span class="xpText">${xp.toLocaleString()} XP</span>
- ${dressed(styleStats().worn)}
- <span class="medals">${(p.badges||[]).map(s=>'<span>'+esc(s)+'</span>').join('')||'<span>＋ 実績を追加</span>'}</span>
+ <img src="/companion.svg" alt="" class="buddy">
+ <span class="medals">${(p.badges||[]).map(s=>'<span>'+esc(s)+'</span>').join('')||'<span>＋ 学歴・資格を追加</span>'}</span>
  </button>
- ${closetBar()}<details class="skills"><summary>スキル <span>${skills.length?esc(skills[0][0])+' · '+skills[0][1]+' XP':'記録を見る'}</span></summary>
+ ${focusCard()}<details class="skills"><summary>スキル <span>${skills.length?esc(skills[0][0])+' · '+skills[0][1]+' XP':'記録を見る'}</span></summary>
  ${skills.map(([s,n])=>`<p>${esc(s)} <b>Lv. ${s==='ファッション'?Math.floor(Math.sqrt(n/10)):1+Math.floor(Math.sqrt(n/60))}　${n} XP</b></p>`).join('')||'<p>予定を完了すると、ここに記録されます。</p>'}
  <small>完了した予定の1分を1 XPとして記録します。時間とスキルは予定から変更できます。</small></details>
  </section><div class="dayTitle"><h1>今日</h1><span>${date}</span><b>${tasks.filter(t=>t.done).length} / ${tasks.length}</b><button id="quickAdd" aria-label="今日の予定を追加">＋</button></div>`;
@@ -99,7 +99,7 @@ function editPerson(){
  <label>名前<input class="field" name="nickname" maxlength="20" value="${esc(p.name)}"></label>
  <label>生年月日（任意）<input class="field" name="birth" type="date" min="1900-01-01" max="${dayKey()}" value="${esc(p.birth)}"></label>
  <p class="muted">年齢を初期レベルとし、500時間ごとに1レベル上がります。未設定の場合はLv.1から始まります。</p>
- <label>ホームに表示する実績（最大3つ）${[0,1,2].map(i=>`<input class="field" name="badge" aria-label="実績 ${i+1}" maxlength="22" placeholder="${['例：TOEIC 820','例：大学卒業','例：初めての作品'][i]}" value="${esc(p.badges?.[i])}">`).join('')}</label>
+ <label>学歴・取得資格（最大3つ）${[0,1,2].map(i=>`<input class="field" name="badge" aria-label="実績 ${i+1}" maxlength="22" placeholder="${['例：TOEIC 820','例：大学卒業','例：普通自動車免許'][i]}" value="${esc(p.badges?.[i])}">`).join('')}</label>
  <p class="muted">このブラウザにのみ保存されます。</p><button class="primary">保存</button></form>`,true);
  $('#editPerson').onsubmit=e=>{
   e.preventDefault();const f=new FormData(e.target);
@@ -126,62 +126,58 @@ function acceptStep(){
  };
 }
 
-function pieces(){
- return [
-  {id:'plain',name:'ホワイト',level:0,cost:0,art:''},
-  {id:'blue',name:'ブルー T',level:1,cost:10,art:'<path fill="#275df4" d="M6 12h2v1h4v-1h2v1h2v2h-2v2H6v-2H4v-2h2Z"/>'},
-  {id:'stripe',name:'ボーダー',level:2,cost:30,art:'<path fill="#162d50" d="M4 13h12v1H4zm2 2h8v1H6zm0 2h8v1H6Z"/>'},
-  {id:'denim',name:'デニムセット',level:3,cost:60,art:'<path fill="#334f83" d="M6 12h3v6H6v-1H3v-3h1v-1h2Zm8 0h-3v6h3v-1h3v-3h-1v-1h-2Z"/><path fill="#1e3049" d="M6 17h8v3h-3v-2H9v2H6Z"/><path fill="#eabc73" d="M7 14h1v1H7zm5 0h1v1h-1Z"/>'},
-  {id:'cap',name:'サンセット',level:4,cost:90,art:'<path fill="#df4938" d="M7 1h6v1h2v2h3v1H4V4h1V2h2ZM6 12h8v1h2v3h-2v1H6v-1H4v-3h2Z"/><path fill="#ffdf93" d="M9 2h2v1H9Zm-2 12h6v1H7Z"/>'}
- ];
-}
-function styleStats(){
- const {skills,xp}=growth(),points=new Map(skills).get('ファッション')||0;
- const level=Math.floor(Math.sqrt(points/10));
- const catalog=pieces(),owned=catalog.filter(x=>!x.cost||state.clothes?.includes(x.id));
- const balance=xp-owned.reduce((sum,x)=>sum+x.cost,0);
- const worn=owned.find(x=>x.id===state.outfit&&level>=x.level)||catalog[0];
- return {level,points,balance,worn,owned};
-}
-function dressed(item){
- return `<span class="buddy"><img src="/companion.svg" alt=""><svg viewBox="0 0 20 22" shape-rendering="crispEdges" aria-hidden="true">${item.art}</svg></span>`;
-}
-function closetBar(){
- const s=styleStats();
- return `<button id="closet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8 4 2 7l2 5 3-1v9h10v-9l3 1 2-5-6-3a4 4 0 0 1-8 0Z"/></svg>クローゼット <span>Fashion Lv.${s.level}　·　${s.balance} C　›</span></button>`;
-}
-function choosePiece(id){
- const s=styleStats(),item=pieces().find(x=>x.id===id);
- if(!item||s.level<item.level)return false;
- const bought=s.owned.some(x=>x.id===id);
- if(!bought&&s.balance<item.cost)return false;
- return commit(()=>{
-  if(!bought)(state.clothes??=[]).push(id);
-  state.outfit=id;
- });
-}
-function showCloset(selected=styleStats().worn.id){
- const s=styleStats(),all=pieces(),item=all.find(x=>x.id===selected);
- const owned=s.owned.some(x=>x.id===selected),locked=item.level>s.level;
- const message=locked?'Fashion Lv.'+item.level+' で解放':s.worn.id===selected?'着用中':owned?'着替える':s.balance<item.cost?'あと '+(item.cost-s.balance)+' C':item.cost+' C で購入して着る';
- modal(`<div class="ward"><h2>クローゼット</h2>
- <div class="tryOn"><b>Fashion Lv.${s.level}</b><span>${s.balance} C</span>${dressed(item)}<strong>${item.name}</strong></div>
- <progress value="${s.points-10*s.level**2}" max="${10*(2*s.level+1)}"></progress>
- <small>${s.points} XP　·　次のレベルまで ${10*(s.level+1)**2-s.points} XP</small>
- <div class="rack">${all.map(x=>`<button data-piece="${x.id}" aria-pressed="${x.id===selected}">${dressed(x)}${x.name}<small>${s.level<x.level?'Lv.'+x.level:s.owned.some(y=>y.id===x.id)?'所持':' '+x.cost+' C'}</small></button>`).join('')}</div>
- <button class="primary" id="wear" ${locked||s.worn.id===selected||(!owned&&s.balance<item.cost)?'disabled':''}>${message}</button>
- <button class="text-action" id="fashionTask">＋ コーデを考える予定を追加</button>
- <p>着こなしの研究や服作りで、1分につき1 Fashion XP。すべての予定で1分につき1コイン（C）を獲得。購入は仮想コインのみ。完了を取り消すと残高がマイナスになる場合があります。</p></div>`,true);
- document.querySelectorAll('[data-piece]').forEach(b=>b.onclick=()=>showCloset(b.dataset.piece));
- $('#wear').onclick=()=>{if(choosePiece(selected)){closeModal();render();toast(item.name+'に着替えました')}};
- $('#fashionTask').onclick=()=>quickTask('明日のコーデを考える');
-}
 function quickTask(title=''){
  modal(`<h2>今日の予定</h2><form id="quick"><label>やること<input class="field" name="title" required maxlength="120" value="${esc(title)}" placeholder="例：古着の着こなしを研究する"></label><label>時間（分）<input class="field" name="minutes" type="number" min="1" max="1440" value="10" required></label><button class="primary">追加する</button></form>`);
  $('#quick').onsubmit=e=>{
   e.preventDefault();const f=new FormData(e.target),title=f.get('title').trim();
-  if(title&&commit(()=>state.tasks.push({id:crypto.randomUUID(),title,minutes:+f.get('minutes'),date:dayKey(),done:false}))){
+  if(title&&commit(()=>state.tasks.push({id:crypto.randomUUID(),title,minutes:+f.get('minutes'),goalId:focusGoal()?.id,date:dayKey(),done:false}))){
    closeModal();render();$('#app .agenda')?.scrollIntoView({block:'nearest'});
   }
  };
+}
+function focusGoal(){
+ return state.goals.find(g=>g.id===state.focusId)||state.goals[0];
+}
+function focusCard(){
+ const goal=focusGoal();
+ if(!goal)return '<button id="focusEdit" class="focusNew">＋ 進学・就職・資格の目標を設定</button>';
+ const tasks=state.tasks.filter(t=>t.goalId===goal.id);
+ const done=tasks.filter(t=>t.done).length;
+ const days=goal.deadline?Math.round((Date.parse(goal.deadline)-Date.parse(dayKey()))/86400000):null;
+ const due=days===null?'期限なし':days===0?'今日が期限':days<0?'期限を確認':'あと'+days+'日';
+ const upcoming=tasks.filter(t=>!t.done).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'))[0];
+ return `<section class="focusCard"><header><span>メイン目標　·　${due}</span><button id="focusEdit">変更</button></header>
+ <button class="focusDetail" data-goal="${esc(goal.id)}"><strong>${esc(goal.title)}　›</strong>
+ <small>${esc(goal.deadline||'')}　準備 ${done} / ${tasks.length}</small>
+ <progress max="${tasks.length||1}" value="${done}"></progress>
+ <span>${upcoming?'次は '+esc(upcoming.title):tasks.length?'準備完了 · 結果はプロフィールに記録できます':'今日の予定を追加しましょう'}</span></button></section>`;
+}
+function focusEditor(){
+ modal(`<h2>メイン目標</h2>${state.goals.map((g,i)=>`<button class="focusNew" data-pick="${i}">${esc(g.title)}${g===focusGoal()?'　✓':''}</button>`).join('')}
+ <form id="focusForm"><label>新しい目標<select class="field" name="type">${['大学院入試','就職活動','ITパスポート','基本情報技術者試験','普通自動車免許','TOEIC','大学卒業','その他'].map(x=>'<option>'+x+'</option>').join('')}</select></label>
+ <label>具体的な目標（任意）<input class="field" name="name" maxlength="80" placeholder="例：大学院の入試に合格する"></label>
+ <label>目標日<input class="field" type="date" name="date" min="${dayKey()}" required></label>
+ <button class="primary">目標と準備リストを作る</button></form>`,true);
+ document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{
+  if(commit(()=>state.focusId=state.goals[+b.dataset.pick].id)){closeModal();render()}
+ });
+ $('#focusForm').onsubmit=e=>{
+  e.preventDefault();const f=new FormData(e.target),type=f.get('type'),deadline=f.get('date');
+  const goal={id:crypto.randomUUID(),title:f.get('name').trim()||type,deadline,current:'',category:type};
+  if(commit(()=>{
+   state.focusId=goal.id;state.goals.unshift(goal);
+   state.tasks.push(...prepTasks(goal));
+  })){closeModal();render()}
+ };
+}
+function prepTasks(goal){
+ const steps={
+ '大学院入試':['募集要項と出願条件を確認','研究計画書の構成を決める','面接の想定質問を練習'],
+ '就職活動':['応募先と締切を整理','志望動機の下書き','面接で話す経験を整理'],
+ '普通自動車免許':['教習の予定を確認','標識と交通ルールを復習','学科の模擬問題を解く'],
+ 'TOEIC':['模試で現在のスコアを確認','苦手なパートを練習','間違えた問題を復習'],
+ '大学卒業':['卒業要件と単位を確認','提出物の締切を整理','必要書類を確認'],
+ 'その他':['必要な条件を調べる','最初の課題に取り組む','進み具合を確認']
+ }[goal.category]||['試験範囲を確認','過去問を10問解く','間違えた問題を復習'];
+ return steps.map((title,i)=>({title,id:crypto.randomUUID(),goalId:goal.id,skill:goal.category,minutes:[15,30,20][i],done:false,date:[shiftDay(dayKey(),i),goal.deadline].sort()[0]}));
 }

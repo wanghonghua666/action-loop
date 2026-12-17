@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 
 const source=readFileSync('public/app.js','utf8');
 function fixture(tasks){
- const state={tasks,person:{name:'<test>',birth:'2000-01-02'}};
+ const state={tasks,goals:[],person:{name:'<test>',birth:'2000-01-02'}};
  const ctx=vm.createContext({state,dayKey:()=>'2026-01-01',esc:s=>String(s).replaceAll('<','&lt;')});
  vm.runInContext(source.slice(source.indexOf('function skillOf(')),ctx);
  return ctx;
@@ -34,24 +34,11 @@ test('manual skill takes priority over inferred category',()=>{
  assert.equal(app.skillOf({title:'友達と料理',skill:'交流'}),'交流');
  assert.equal(app.skillOf({title:'自転車'}),'自転車');
 });
-test('general XP cannot buy clothes, try-on does not spend, undo hides locked items',()=>{
- const t={title:'コーデを考える',minutes:10,done:false};
- const app=fixture([{title:'英語',minutes:60000,done:true},t]);
- app.commit=change=>{change();return true};
- assert.equal(app.choosePiece('blue'),false);
- assert.equal(app.styleStats().level,0);
- t.done=true;
- assert.equal(app.styleStats().level,1);
- assert.equal(app.choosePiece('blue'),true);
- assert.equal(app.styleStats().balance,60000);
- app.choosePiece('plain');app.choosePiece('blue');
- assert.equal(app.styleStats().balance,60000);
- t.done=false;
- assert.equal(app.styleStats().worn.id,'plain');
- assert.equal(app.choosePiece('blue'),false);
-});
-test('only deliberate fashion activity earns fashion XP',()=>{
- const app=fixture([]);
- assert.equal(app.skillOf({title:'服を買う'}),'日常生活');
- assert.equal(app.skillOf({title:'古着の着こなし研究'}),'ファッション');
+test('main goal counts only its own preparation tasks',()=>{
+ const app=fixture([{done:true,goalId:'x'},{goalId:'y',title:'面接'}]);
+ app.state.goals=[{id:'x'},{id:'y',title:'就職活動',deadline:'2026-01-02'}];
+ app.state.focusId='y';
+ assert.match(app.focusCard(),/あと1日/);
+ assert.match(app.focusCard(),/準備 0 \/ 1/);
+ assert.match(app.focusCard(),/次は 面接/);
 });
