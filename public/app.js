@@ -50,7 +50,17 @@ function render(){clearCompletionMotion();let html='';const today=dayKey(),date=
  if(page==='detail'){const g=state.goals.find(g=>g.id===selectedGoal);if(!g){page='goals';return render()}const ts=state.tasks.filter(t=>t.goalId===g.id);html=`<button class="back" data-go="goals">プランに戻る</button><h1>${esc(g.title)}</h1><p class="muted">${g.deadline?esc(g.deadline)+' まで':'期限なし'}${g.current?' · 現状：'+esc(g.current):''}</p><div class="plan-status"><strong>${ts.filter(t=>t.done).length}<span> / ${ts.length}</span></strong><small>アクション完了</small>${planMeter(ts)}</div>${planningDetail(g)}<h2>これからの一歩</h2>${ts.filter(t=>!t.done).length?taskList(ts.filter(t=>!t.done).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'))):'<p class="muted">まだ行動がありません。</p>'}${ts.some(t=>t.done)?'<details class="quiet-details"><summary>完了した記録</summary>'+taskList(ts.filter(t=>t.done))+'</details>':''}<button id="manualTask" class="text-action">行動を追加</button><details class="quiet-details"><summary>プランの設定</summary><button id="editPlan" class="text-action">名前・現状・期限を編集</button></details><details class="quiet-details"><summary>参考資料</summary>${videosHtml(state.videos.filter(v=>v.goalId===g.id))}</details>`}
  if(page==='library')html=`<button class="back" data-go="goals">プランに戻る</button><h1>参考資料</h1>${videosHtml(state.videos)}`;
  if(page!=='home')html='<section class="screen '+page+'">'+html+'</section>';
- $('#app').innerHTML=html;$('#nav').innerHTML=[['home','今日'],['calendar','カレンダー'],['goals','プラン']].map(([p,l])=>`<button data-go="${p}" class="${page===p||(p==='goals'&&['detail','library'].includes(page))?'active':''}" ${page===p?'aria-current="page"':''}>${svg(p)}<span>${l}</span></button>`).join('')+`<button class="nav-add" data-new aria-label="新しい予定">${svg('plus')}</button>`;bind();
+ $('#app').innerHTML=html;
+ const nav=$('#nav');
+ if(!nav.innerHTML)nav.innerHTML=[['home','今日'],['calendar','カレンダー'],['goals','プラン']].map(([p,l])=>`<button data-go="${p}">${svg(p)}<span>${l}</span></button>`).join('')+`<button class="nav-add" data-new aria-label="新しい予定">${svg('plus')}</button>`;
+ const tab=['detail','library'].includes(page)?'goals':page;
+ document.querySelectorAll('#nav [data-go]').forEach(button=>{
+  const active=button.dataset.go===tab;
+  button.classList.toggle('active',active);
+  if(active)button.setAttribute('aria-current','page');
+  else button.removeAttribute('aria-current');
+ });
+ bind();
  if($('#weekPrev'))$('#weekPrev').onclick=()=>moveCalendar(-1);if($('#weekNext'))$('#weekNext').onclick=()=>moveCalendar(1);if($('#calendarToday'))$('#calendarToday').onclick=()=>{selectedDate=today;render()};if($('#calendarMode'))$('#calendarMode').onclick=()=>{calendarMode=calendarMode==='week'?'month':'week';render()};
  if($('#reviewPlan'))$('#reviewPlan').onclick=reviewPlan;if($('#undoRoadmap'))$('#undoRoadmap').onclick=undoRoadmap;animateView();if($('#manualTask'))$('#manualTask').onclick=manualTask;if($('#editPlan'))$('#editPlan').onclick=editPlan;
 }
