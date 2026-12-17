@@ -4,7 +4,7 @@ function softEnter(element,kind='page'){
  if(!element||!motionAllowed())return;
  element.getAnimations().forEach(a=>a.cancel());
  if(kind==='step'){
-  element.animate([{opacity:.42},{opacity:1}],{duration:360,easing:'ease-out'});return
+  element.animate([{opacity:.4,translate:'0 9px'},{opacity:1,translate:'0 -2px',offset:.7},{translate:'0 0'}],{duration:310});return
  }
  const sheet=kind==='sheet',bottomSheet=sheet&&matchMedia('(max-width:599px)').matches;
  const distance=bottomSheet?window.innerHeight-element.getBoundingClientRect().top+12:0;
@@ -18,10 +18,18 @@ function animateView(){
    softEnter($('.agenda')||$('.empty-state'),'step');
    softEnter($('.calendar-grid button[aria-pressed=true]'),'step');
    softEnter($('.heading .daily-progress'),'step');
-  }else softEnter($('#app'));
+  }else if(motionAllowed()){
+   const order={home:0,calendar:1,goals:2,detail:3,library:3};
+   const dir=order[page]>=order[animateView.previous.split(':')[0]]?1:-1;
+   const panel=$('.screen')||$('.dayTitle');
+   panel?.animate([{translate:dir*38+'px 0',opacity:.35},{translate:-dir*3+'px 0',opacity:1,offset:.76},{translate:'0 0'}],{duration:350,easing:'cubic-bezier(.22,.7,.25,1)'});
+   document.querySelectorAll('.plan-card,.logbook .agenda-item,.calendar-grid,.sideKeys button').forEach((el,i)=>{
+    if(i<6)el.animate([{transform:'translateY(12px)',opacity:.2},{transform:'translateY(0)',opacity:1}],{duration:300,delay:40*i,fill:'backwards',easing:'ease-out'})
+   })
+  }
   if(motionAllowed()){
    const active=$('#nav .active');
-   if(active&&animateView.tab!==active.dataset.go)softEnter(active,'step');
+   if(active&&animateView.tab!==active.dataset.go)bounceIcon(active);
   }
  }
  if(animateView.previous!==key&&motionAllowed()){
@@ -58,3 +66,13 @@ document.addEventListener('toggle',event=>{
   [...el.children].filter(child=>child.tagName!=='SUMMARY').forEach(child=>softEnter(child));
  }
 },true);
+
+function bounceIcon(button){
+ const icon=button.querySelector('svg');
+ if(!icon||!motionAllowed())return;
+ icon.animate([{transform:'translateY(0)'},{transform:'translateY(-7px) rotate(-10deg)',offset:.34},{transform:'translateY(1px) rotate(5deg)',offset:.64},{transform:'translateY(-2px)',offset:.82},{transform:'translateY(0)'}],{duration:450,easing:'ease-out'});
+}
+document.addEventListener('pointerdown',e=>{
+ const b=e.target.closest('#nav button,.sideKeys button');
+ if(b&&(!b.dataset.go||b.classList.contains('active')))bounceIcon(b)
+});

@@ -25,7 +25,7 @@ function bind(){
   $('#wave').onclick=()=>cheer();
   $('#gear').onclick=()=>$('#settings').click();
   $('#key0').onclick=focusEditor;
-  $('#key1').onclick=$('#ribbon').onclick=editPerson;
+  $('#key1').onclick=editCredentials;
   $('#key2').onclick=skillSheet;
  }
  
@@ -115,7 +115,7 @@ function lifeHome(tasks){
  ];
  return `<section class="fieldScene">
  <div class="air" aria-hidden="true">${Array.from({length:10},(_,i)=>`<i style="left:${i*11}%;animation-delay:-${1.7*i}s;animation-duration:${7+i%5}s"></i>`).join('')}</div>
- <div class="heads"><button id="person"><b>Lv.${level}</b><strong>${esc(p.name||'プロフィール')}</strong><span>★ ${xp} XP</span></button><button id="gear" aria-label="設定">☰</button></div>
+ <div class="heads"><button id="person"><b>Lv.${level}</b><strong>${esc(p.name||'プロフィール')}</strong></button><button id="gear" aria-label="設定">☰</button></div>
  ${focusCard()}
  <div class="actor"><i></i><button id="wave" aria-label="キャラクターにタッチ">
  <svg class="buddy" viewBox="0 0 20 22" fill="white" aria-hidden="true">
@@ -123,7 +123,6 @@ function lifeHome(tasks){
  <g class="torso"><path d="M6 12h8v6H6z"/><path class="armL" d="M4 13h2v1H5v3H3v-3h1Z"/><path class="armR" d="M16 13h-2v1h1v3h2v-3h-1Z"/>
  <path class="face" d="M7 1h6v1h2v2h1v5h-1v1h-2v1H7v-1H5V9H4V4h1V2h2Z"/></g></svg></button></div>
  <div class="sideKeys">${['目標','資格','スキル'].map((s,i)=>`<button id="key${i}"><svg viewBox="0 0 24 24" stroke="#694929" stroke-width="1.5" fill="none" stroke-linejoin="round">${icons[i]}</svg>${s}</button>`).join('')}</div>
- <button id="ribbon">${p.badges?.[0]?`<small>✓ 取得済み</small><strong>${esc(p.badges[0])}</strong>`:'＋ 資格を追加'}</button>
  </section>
  <div class="dayTitle"><button id="trayToggle" aria-expanded="false" aria-controls="dailyLog"><strong>今日の予定</strong><span>${date}</span><b>${tasks.filter(t=>t.done).length} / ${tasks.length}</b><em>一覧</em></button><button id="quickAdd" aria-label="今日の予定を追加">＋</button></div><section id="dailyLog" class="logbook">`;
 }
@@ -144,17 +143,28 @@ function skillSheet(){
  const {skills}=growth();
  modal('<h2>スキル</h2>'+skills.map(([s,n])=>`<div class="statRow"><b>${esc(s)}</b><span>Lv. ${s==='ファッション'?Math.floor(Math.sqrt(n/10)):1+Math.floor(Math.sqrt(n/60))}　${n} XP</span></div>`).join('')+'<p class="muted">予定を完了すると、1分につき1 XP が加わります。</p>')
 }
+function editCredentials(){
+ const {p}=growth();
+ modal(`<h2>資格</h2><form id="certs"><h3>取得済みの資格・学歴</h3>
+  <label>学歴・取得資格（最大3つ）${[0,1,2].map(i=>`<input class="field" name="badge" aria-label="実績 ${i+1}" maxlength="22" placeholder="${['例：TOEIC 820','例：大学卒業','例：普通自動車免許'][i]}" value="${esc(p.badges?.[i])}">`).join('')}</label>
+ <button class="primary">保存</button></form>`);
+ $('#certs').onsubmit=e=>{
+  e.preventDefault();
+  const badges=new FormData(e.target).getAll('badge').map(s=>s.trim()).filter(Boolean);
+  if(commit(()=>state.person={...p,badges})){closeModal();render()}
+ };
+}
 function editPerson(){
  const {p}=growth();
- modal(`<h2>プロフィール</h2><form id="editPerson">
+ modal(`<h2>プロフィール</h2><p>Lv. ${growth().level}　★ ${growth().xp} XP</p><form id="editPerson">
  <label>名前<input class="field" name="nickname" maxlength="20" value="${esc(p.name)}"></label>
  <label>生年月日（任意）<input class="field" name="birth" type="date" min="1900-01-01" max="${dayKey()}" value="${esc(p.birth)}"></label>
  <p class="muted">年齢を初期レベルとし、500時間ごとに1レベル上がります。未設定の場合はLv.1から始まります。</p>
- <label>学歴・取得資格（最大3つ）${[0,1,2].map(i=>`<input class="field" name="badge" aria-label="実績 ${i+1}" maxlength="22" placeholder="${['例：TOEIC 820','例：大学卒業','例：普通自動車免許'][i]}" value="${esc(p.badges?.[i])}">`).join('')}</label>
+
  <p class="muted">このブラウザにのみ保存されます。</p><button class="primary">保存</button></form>`,true);
  $('#editPerson').onsubmit=e=>{
   e.preventDefault();const f=new FormData(e.target);
-  if(commit(()=>{state.person={name:f.get('nickname').trim(),birth:f.get('birth'),badges:f.getAll('badge').map(s=>s.trim()).filter(Boolean)}})){closeModal();render()}
+  if(commit(()=>{state.person={name:f.get('nickname').trim(),birth:f.get('birth'),badges:p.badges||[]}})){closeModal();render()}
  };
 }
 function nextStep(tasks){
@@ -180,9 +190,11 @@ function acceptStep(){
 function addMenu(){
  modal(`<h2>追加する</h2><div class="launch">
  <button id="one"><i>✓</i><span>予定を追加<small>日付・時間・プランを選ぶ</small></span>›</button>
+ <button id="clipEntry"><i>▶</i><span>動画から予定を作る<small>動画・リンク・字幕・AIの回答</small></span>›</button>
  <button id="long"><i>⚑</i><span>目標を設定<small>入試・就職・資格の準備リスト</small></span>›</button>
  ${typeof originalNewIdea==='function'?'':'<button id="assist"><i>✦</i><span>AI とプランを作る<small>動画・リンク・画像からも作成</small></span>›</button>'}
  </div>`);
+ $('#clipEntry').onclick=()=>upload();
  $('#one').onclick=()=>quickTask();
  $('#long').onclick=focusEditor;
  if($('#assist'))$('#assist').onclick=newIdea;
@@ -248,3 +260,4 @@ function prepTasks(goal){
  }[goal.category]||['試験範囲を確認','過去問を10問解く','間違えた問題を復習'];
  return steps.map((title,i)=>({title,id:crypto.randomUUID(),goalId:goal.id,skill:goal.category,minutes:[15,30,20][i],done:false,date:[shiftDay(dayKey(),i),goal.deadline].sort()[0]}));
 }
+

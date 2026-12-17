@@ -13,7 +13,13 @@ async function requestIntent(intent,kind){
   const previous=draft.result?{title:draft.result.title,summary:draft.result.summary,tasks:draft.result.tasks}:null;
   const r=await fetch('/api/resolve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({observation:draft.observation,intent,kind,history,previous,goals:state.goals.map(g=>g.title)}),signal:AbortSignal.timeout(230000)});const data=await r.json();if(!r.ok)throw Error(data.error||'回答を作れませんでした');
   draft.history=[...(draft.history||[]),intent];draft.result=data;draft.chosen=null;busy=false;review();
- }catch(e){if(box){box.className='error';box.textContent=e.name==='TimeoutError'?'時間がかかっています。入力を残したまま再試行できます。':e.message}}
+ }catch(e){if(box){box.className='error';box.textContent=e.name==='TimeoutError'?'時間がかかっています。入力を残したまま再試行できます。':e.message;
+ if(!$('#localClip')&&draft?.observation?.summary){
+  addLocalClip(draft.observation.summary);
+  $('#frames').hidden=true;
+  $('#clipText').scrollIntoView({block:'nearest'})
+ }
+ }}
  finally{busy=false;$('#modal').querySelectorAll('button,input,textarea,select').forEach(el=>el.disabled=false);if($('#planMode'))$('#planMode').onchange()}
 }
 const sourceLinks=sources=>sources?.length?`<div class="sources">${sources.slice(0,3).map(s=>`<p><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a></p>`).join('')}${sources.length>3?`<details><summary>ほかの出典</summary>${sources.slice(3).map(s=>`<p><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a></p>`).join('')}</details>`:''}</div>`:'';

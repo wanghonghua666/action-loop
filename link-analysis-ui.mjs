@@ -1,5 +1,5 @@
 async function analyzeVideo(form,source){
- const key='action-loop-analysis-v1:'+source;
+ const key='action-loop-analysis-v2:'+JSON.stringify([source,form.get('note')]);
  let cached;try{cached=JSON.parse(sessionStorage.getItem(key))}catch{}
  if(cached?.result&&Date.now()-cached.time<3600000)return cached.result;
  let data=cached?.pending&&Date.now()-cached.time<3000000?cached.pending:null;
