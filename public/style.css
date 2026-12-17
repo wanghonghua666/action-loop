@@ -120,8 +120,8 @@ body,.field,button{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",
 .focusDetail progress{width:100%;accent-color:#3675ed;display:block;height:9px;margin:7px 0}
 .focusNew{display:block;width:100%;font-size:14px;border-bottom:1px solid #eaeef5}
 .dayTitle #quickAdd{padding:0;font-size:21px;min-height:30px}
-.shell:has(.fieldScene){height:100dvh;min-height:0;overflow:hidden;position:relative;isolation:isolate;background:#ffe8ac;color:#533835}
-.shell:has(.fieldScene):before{content:"";position:absolute;inset:0 0 22%;background:linear-gradient(transparent 73%,#ffe8ac),url(/campus.webp) center/100% 100%;z-index:-1}
+.shell:has(.fieldScene){height:100dvh;min-height:0;overflow:hidden;position:relative;isolation:isolate;background:#82cbfa;color:#533835}
+.shell:has(.fieldScene):before{content:"";position:absolute;inset:0;background:url(/campus.webp) center/100% 100%;image-rendering:pixelated;z-index:-1}
 .shell:has(.fieldScene) .brand{display:none}
 .shell:has(.fieldScene) main{display:grid;grid-template-rows:1fr 40px clamp(166px,30dvh,295px);padding:env(safe-area-inset-top) 0 calc(77px + env(safe-area-inset-bottom));height:100%;overflow:hidden}
 .fieldScene{position:relative;min-height:0;isolation:isolate}
@@ -152,7 +152,7 @@ body,.field,button{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",
 .sideKeys svg{height:25px;width:25px;filter:drop-shadow(0 2px white)}
 #ribbon{position:absolute;bottom:10px;left:12px;max-width:30%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;background:linear-gradient(#98e33c,#39a532);color:white;border:2px solid white;box-shadow:0 3px #318332;border-radius:6px 20px 20px 6px;font-size:11px;min-height:32px;text-shadow:0 1px 2px #226e17}
 #ribbon:before{content:'★ ';color:#ffed7d}
-.actor{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);height:min(60%,calc(100% - 130px));aspect-ratio:10/11}
+.actor{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);height:min(70%,calc(100% - 126px),64vw);aspect-ratio:10/11}
 .actor>i{position:absolute;bottom:1%;left:15%;width:70%;height:10%;border-radius:100%;background:#652e4952;filter:blur(2px)}
 #wave,.actor .buddy{width:100%;height:100%;margin:0;display:block;padding:0;overflow:visible}
 .actor .buddy{animation:none;filter:drop-shadow(0 3px #8299bb) drop-shadow(0 1px 5px #2e519288);transform-origin:50% 95%}
@@ -206,10 +206,10 @@ body,.field,button{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",
 .logbook .nextStep,.logbook .empty-state{margin:5px 0;padding:10px 12px;border-radius:12px}
 .logbook .empty-symbol{display:none}
 .shell:has(.fieldScene) nav{position:absolute;inset:auto 0 0;gap:9px;background:transparent;border:none;backdrop-filter:none;padding:9px 12px max(10px,env(safe-area-inset-bottom))}
-.shell:has(.fieldScene) nav button{--top:#69d9ff;--end:#208ce9;--base:#1863ae;min-height:54px;gap:0;border:2px solid white;border-radius:18px;color:white;background:linear-gradient(#fff7,transparent 46%),linear-gradient(var(--top),var(--end));box-shadow:inset 0 -3px #0001,0 4px var(--base),0 6px 6px #61392240;text-shadow:0 1px 2px #39202288}
-.shell:has(.fieldScene) nav button:nth-child(1){--top:#c9f638;--end:#54b929;--base:#43882a}
-.shell:has(.fieldScene) nav button:nth-child(3){--top:#ef96ff;--end:#9953ef;--base:#7343a4}
-.shell:has(.fieldScene) nav button.nav-add{--top:#ffb347;--end:#ff5a39;--base:#bf4125;margin:0;width:54px;border-radius:50%}
+.shell nav button{--top:#69d9ff;--end:#208ce9;--base:#1863ae;min-height:54px;gap:0;border:2px solid white;border-radius:18px;color:white;background:linear-gradient(#fff7,transparent 46%),linear-gradient(var(--top),var(--end));box-shadow:inset 0 -3px #0001,0 4px var(--base),0 6px 6px #61392240;text-shadow:0 1px 2px #39202288}
+.shell nav button:nth-child(1){--top:#c9f638;--end:#54b929;--base:#43882a}
+.shell nav button:nth-child(3){--top:#ef96ff;--end:#9953ef;--base:#7343a4}
+.shell nav button.nav-add{--top:#ffb347;--end:#ff5a39;--base:#bf4125;margin:0;width:54px;border-radius:50%}
 .shell:has(.fieldScene) nav svg{stroke-width:2.4;filter:drop-shadow(0 2px 0 #0002)}
 body:has(.fieldScene) #toast{bottom:calc(85px + env(safe-area-inset-bottom))}
 @media(max-height:680px){
@@ -217,7 +217,7 @@ body:has(.fieldScene) #toast{bottom:calc(85px + env(safe-area-inset-bottom))}
  .sideKeys{gap:5px;top:calc(50% + 50px)}
  .sideKeys button{height:40px;width:47px}
  .sideKeys svg{height:19px}
- .actor{height:min(54%,calc(100% - 123px))}
+ .actor{height:min(61%,calc(100% - 123px))}
  .logbook .agenda-item{padding-block:1px}
 }
 @media(max-height:560px){
@@ -225,3 +225,85 @@ body:has(.fieldScene) #toast{bottom:calc(85px + env(safe-area-inset-bottom))}
  .shell:has(.fieldScene) nav{position:fixed;left:50%;transform:translateX(-50%)}
  .shell:has(.fieldScene):before{height:320px}
 }
+
+/* One campus across the day, calendar, plans and action sheets */
+body{background:#c8e5fb}
+.shell{--blue:#206ba8;font-size:14px}
+.shell .brand{display:none}
+.shell .dayTitle h1{font-size:16px}
+.shell .dayTitle{font-size:12px}
+.fieldScene #person,.focusCard header{font-size:12px}
+.focusDetail strong{font-size:15px}
+.logbook .agenda-copy strong{font-size:13px}
+.logbook .agenda-copy small,.sideKeys button{font-size:10px}
+.shell nav button{font-weight:800;font-size:11px;transition:transform .16s cubic-bezier(.2,1.8,.5,1)}
+.shell nav button.active{box-shadow:inset 0 0 0 2px #fff9,0 4px var(--base),0 0 0 2px #fff8,0 5px 10px #45355c55}
+.shell:has(.screen){position:relative;isolation:isolate;background:transparent}
+.shell:has(.screen):before{content:"";position:fixed;inset:0;margin:auto;width:min(480px,100vw);background:url(/campus.webp) center/100% 100%;image-rendering:pixelated;z-index:-1}
+.shell:has(.screen) main{padding:calc(15px + env(safe-area-inset-top)) 12px calc(98px + env(safe-area-inset-bottom))}
+.shell:has(.screen) nav{background:none;backdrop-filter:none;border:0;padding:10px 12px max(10px,env(safe-area-inset-bottom));gap:9px}
+.screen,dialog{--deep:#7139ac;--light:#cc8dff;--mid:#9958ea;--ink:#493352}
+.screen.calendar{--deep:#166aab;--light:#75e5ff;--mid:#198ce2;--ink:#244563}
+.screen{background:#fffdf5f5;border:3px solid white;box-shadow:0 4px var(--deep),0 10px 20px #32325835;border-radius:22px;padding:14px;color:var(--ink)}
+.screen h1,.screen h2,dialog h2{font-weight:900;letter-spacing:0;line-height:1.45}
+.screen h1{font-size:21px;margin:0}
+.screen h2,dialog h2{font-size:17px}
+.screen .heading,.pageTitle,.screen.library>h1,dialog>h2:first-of-type{background:linear-gradient(165deg,var(--light),var(--mid) 70%);padding:12px 16px;margin:-14px -14px 14px;border-radius:18px 18px 7px 7px;color:white;text-shadow:0 2px 2px #42236350;box-shadow:0 3px var(--deep)}
+.pageTitle,.screen .heading{display:flex;align-items:center;justify-content:space-between;min-height:60px}
+.screen .eyebrow{display:none}
+.screen .heading h1,.pageTitle h1{color:white}
+.screen .heading .daily-progress{scale:.76;margin:-10px;color:var(--ink);background:white;border-radius:50%}
+.screen .pageTitle button,.screen .back,#calendarToday,.screen .calendar-toolbar button,.screen .text-action,dialog .text-action,.attachments button{background:linear-gradient(white,#fff2d8);color:#66402a;box-shadow:0 3px #c78f51,0 4px 5px #54300e22;border:2px solid white;border-radius:16px;min-height:36px;padding:5px 11px;font-size:12px;font-weight:800}
+.screen .back{margin-bottom:14px}
+.calendar-toolbar{margin:18px 0 14px}
+.calendar-toolbar strong{font-size:14px;font-weight:800}
+.screen .calendar-toolbar button{padding:0 6px}
+.screen .calendar-grid{gap:4px;background:#e2f4ff;padding:8px 4px;border-radius:15px;border:1px solid #b8ddf3}
+.screen .calendar-grid small{font-weight:800;margin:2px 0;font-size:11px}
+.calendar-grid small:nth-child(7){color:#d52a73}
+.calendar-grid small:nth-child(6){color:#1484cf}
+.screen .calendar-grid button{min-height:40px;height:42px;background:white;padding:0;box-shadow:0 2px #beddef;font-size:13px;border-radius:11px;font-weight:700}
+.screen .calendar-grid button.today{outline:2px solid #ff9539;outline-offset:-2px}
+.screen .calendar-grid button[aria-pressed=true]{background:linear-gradient(#60d6ff,#1784e4);box-shadow:0 3px #1664ab;color:white}
+.screen .calendar-grid i{background:#ff6490}
+.screen .calendar-grid button[aria-pressed=true] i{background:white}
+.screen .agenda-item{padding:12px 0;gap:7px;border-color:#dfd8cc;align-items:center}
+.screen .agenda-time{font-size:12px;color:var(--deep);padding:0}
+.screen .agenda-copy strong{font-size:14px;font-weight:700}
+.screen .agenda-copy small{font-size:11px}
+.screen .check{margin:0 6px;border:2px solid #c9ad8b;background:white}
+.screen .check.checked{background:#65c52c;border-color:#4aa91a}
+.screen .plan-card{--tag:#9951ea;background:white;padding:12px 14px 13px;border:2px solid #e9d9f7;border-radius:17px;margin:0 0 12px;box-shadow:0 3px #d9c6ee;color:var(--ink)}
+.screen .plan-card:nth-child(3n){--tag:#008db3}
+.screen .plan-card:nth-child(3n+1){--tag:#d94979}
+.screen .plan-accent{position:static;display:inline-block;width:auto;height:auto;font:800 10px system-ui;color:white;background:var(--tag);padding:4px 10px;border-radius:10px;margin:0 0 6px}
+.screen .plan-card strong{font-size:16px;margin:0 0 3px}
+.screen .plan-card small{font-size:11px;color:#665d70}
+.screen .plan-next{font-size:12px;margin-top:7px;color:var(--tag);font-weight:700}
+.screen .plan-status{margin:14px 0;padding:15px;background:#f2e6ff;border:2px solid #ebd4ff}
+.screen .plan-status strong{font-size:25px;color:var(--deep)}
+.screen .meter{height:10px;background:#e4dfeb;margin:10px 0}
+.screen .meter i{background:linear-gradient(90deg,#00bccc,#7edb43,#ffca26)}
+.screen .text-action,#calendarToday,dialog .text-action{margin:12px auto}
+.screen button,dialog button{transition:transform .16s cubic-bezier(.2,1.8,.5,1)}
+.screen button:active,dialog button:active{transform:translateY(2px) scale(.965)}
+dialog#modal{--deep:#c14e24;--light:#ffc844;--mid:#ff7837;--ink:#573924;background:#fffaf0;border:3px solid white;border-radius:23px;color:var(--ink);width:min(94vw,440px);max-height:89dvh;margin:auto;padding:18px 16px 22px;box-shadow:0 5px var(--deep),0 16px 48px #1e245854;font-size:14px;overscroll-behavior:contain}
+dialog#modal.expanded{max-height:91dvh}
+dialog#modal::backdrop{background:#17234a70;backdrop-filter:blur(4px)}
+dialog#modal>h2:first-of-type{margin:-18px -16px 20px;padding:15px 56px 15px 16px;font-size:17px;min-height:54px}
+dialog#modal .close{width:35px;height:35px;min-height:35px;top:0;margin:-8px -6px 0 6px;background:white;color:#cc5723;box-shadow:0 3px #ae4b24;font-size:22px}
+dialog#modal label{font-size:13px;font-weight:800;color:#684536}
+dialog#modal .field,dialog#modal textarea,dialog#modal .idea-input{min-width:0;max-width:100%;font-size:16px;background:white;border:2px solid #f1d8b7;border-radius:13px;box-shadow:inset 0 2px #f8ebd8;padding:10px;margin:6px 0 14px}
+dialog#modal .field:focus{outline:2px solid #ffad41}
+.timePair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.timePair label{min-width:0}
+.shell .primary,dialog#modal .primary{font-size:14px;font-weight:900;border-radius:18px;border:2px solid white;box-shadow:0 4px #388d26,0 6px 8px #4b69192e;background:linear-gradient(#a5e94d,#48b62d);text-shadow:0 1px 2px #286222;color:white;margin-top:9px}
+.launch{display:grid;gap:12px}
+.launch button{display:flex;align-items:center;text-align:left;gap:12px;padding:10px;background:white;border:2px solid #ffe0b8;box-shadow:0 3px #e9bc86;border-radius:17px;font-size:18px;color:#70523a}
+.launch i{display:grid;place-items:center;font:900 22px system-ui;background:linear-gradient(#ffca49,#ff7431);color:white;width:42px;height:42px;border-radius:13px;box-shadow:0 3px #d95a1d}
+.launch button:nth-child(2) i{background:linear-gradient(#da98fd,#8d54eb);box-shadow:0 3px #733aad}
+.launch button:nth-child(3) i{background:linear-gradient(#72e2fc,#3098f4);box-shadow:0 3px #1971bd}
+.launch span{flex:1;font-size:14px;font-weight:800}
+.launch small{display:block;font-size:11px;color:#866748;margin-top:4px;font-weight:500}
+@media(prefers-reduced-motion:no-preference){.launch button{animation:arrive .32s backwards}.launch button:nth-child(2){animation-delay:.055s}.launch button:nth-child(3){animation-delay:.11s}@keyframes arrive{from{opacity:0;transform:translateY(12px)}}}
+@media(max-height:560px){.shell:has(.fieldScene):before{height:100%}}

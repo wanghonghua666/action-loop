@@ -26,7 +26,7 @@ function bind(){
  if($('#quickAdd'))$('#quickAdd').onclick=()=>quickTask();
  if($('#person'))$('#person').onclick=editPerson;
  if($('#suggestion'))$('#suggestion').onclick=acceptStep;
- document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>navigate(b.dataset.go));document.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{selectedGoal=b.dataset.goal;navigate('detail')});document.querySelectorAll('[data-task-open]').forEach(b=>b.onclick=()=>taskModal(state.tasks.find(t=>t.id===b.dataset.taskOpen)));document.querySelectorAll('[data-complete]').forEach(b=>b.onclick=()=>{const t=state.tasks.find(t=>t.id===b.dataset.complete);toggle(t.id,!t.done)});document.querySelectorAll('[data-video]').forEach(b=>b.onclick=()=>showVideo(b.dataset.video));document.querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{selectedDate=b.dataset.date;if(page==='home')navigate('calendar');else render()});document.querySelectorAll('[data-new]').forEach(b=>b.onclick=newIdea)}
+ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>navigate(b.dataset.go));document.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{selectedGoal=b.dataset.goal;navigate('detail')});document.querySelectorAll('[data-task-open]').forEach(b=>b.onclick=()=>taskModal(state.tasks.find(t=>t.id===b.dataset.taskOpen)));document.querySelectorAll('[data-complete]').forEach(b=>b.onclick=()=>{const t=state.tasks.find(t=>t.id===b.dataset.complete);toggle(t.id,!t.done)});document.querySelectorAll('[data-video]').forEach(b=>b.onclick=()=>showVideo(b.dataset.video));document.querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{selectedDate=b.dataset.date;if(page==='home')navigate('calendar');else render()});document.querySelectorAll('[data-new]').forEach(b=>b.onclick=addMenu)}
 function render(){clearCompletionMotion();let html='';const today=dayKey(),date=page==='calendar'?selectedDate:today;
  if(page==='home'||page==='calendar'){
   const tasks=state.tasks.filter(t=>t.date===date).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
@@ -39,9 +39,10 @@ function render(){clearCompletionMotion();let html='';const today=dayKey(),date=
   if(page==='home'&&backlog.length)html+=`<details class="backlog"><summary>未予定・日程の確認 <span>${backlog.length}</span></summary>${taskList(backlog)}</details>`;
  }
  if(page==='home')html+='</section>';
- if(page==='goals'){html=`<h1>プラン</h1>${state.goals.length?state.goals.map(g=>{const ts=state.tasks.filter(t=>t.goalId===g.id),done=ts.filter(t=>t.done).length,next=ts.find(t=>!t.done);return `<button class="plan-card" data-goal="${g.id}"><span class="plan-accent" style="background:${g.color||'#5856d6'}"></span><strong>${esc(g.title)}</strong><small>${g.deadline?esc(g.deadline)+' まで':'自分のペースで'}${ts.length?' · '+done+'/'+ts.length+' アクション完了':''}</small>${planMeter(ts)}<span class="plan-next">${next?esc(next.title):ts.length?'予定した行動を完了しました':'次の一歩を決めましょう'}</span></button>`}).join(''):'<div class="empty-state"><h2>やってみたいことは？</h2><p>今夜の料理も、続けたい挑戦も。</p><button class="primary" data-new>最初のプランをつくる</button></div>'}<button class="text-action" data-go="library">保存した参考資料</button>`}
+ if(page==='goals'){html=`<div class="pageTitle"><h1>プラン</h1><button id="focusEdit">＋ 目標</button></div>${state.goals.length?state.goals.map((g,i)=>{const ts=state.tasks.filter(t=>t.goalId===g.id),done=ts.filter(t=>t.done).length,next=ts.find(t=>!t.done);return `<button class="plan-card" data-goal="${g.id}"><span class="plan-accent">${g===focusGoal()?"★ MAIN":"PLAN "+String(i+1).padStart(2,"0")}</span><strong>${esc(g.title)}</strong><small>${g.deadline?esc(g.deadline)+' まで':'自分のペースで'}${ts.length?' · '+done+'/'+ts.length+' アクション完了':''}</small>${planMeter(ts)}<span class="plan-next">${next?esc(next.title):ts.length?'予定した行動を完了しました':'次の一歩を決めましょう'}</span></button>`}).join(''):'<div class="empty-state"><h2>やってみたいことは？</h2><p>今夜の料理も、続けたい挑戦も。</p><button class="primary" data-new>最初のプランをつくる</button></div>'}<button class="text-action" data-go="library">保存した参考資料</button>`}
  if(page==='detail'){const g=state.goals.find(g=>g.id===selectedGoal);if(!g){page='goals';return render()}const ts=state.tasks.filter(t=>t.goalId===g.id);html=`<button class="back" data-go="goals">プランに戻る</button><h1>${esc(g.title)}</h1><p class="muted">${g.deadline?esc(g.deadline)+' まで':'期限なし'}${g.current?' · 現状：'+esc(g.current):''}</p><div class="plan-status"><strong>${ts.filter(t=>t.done).length}<span> / ${ts.length}</span></strong><small>アクション完了</small>${planMeter(ts)}</div>${planningDetail(g)}<h2>これからの一歩</h2>${ts.filter(t=>!t.done).length?taskList(ts.filter(t=>!t.done).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'))):'<p class="muted">まだ行動がありません。</p>'}${ts.some(t=>t.done)?'<details class="quiet-details"><summary>完了した記録</summary>'+taskList(ts.filter(t=>t.done))+'</details>':''}<button id="manualTask" class="text-action">行動を追加</button><details class="quiet-details"><summary>プランの設定</summary><button id="editPlan" class="text-action">名前・現状・期限を編集</button></details><details class="quiet-details"><summary>参考資料</summary>${videosHtml(state.videos.filter(v=>v.goalId===g.id))}</details>`}
  if(page==='library')html=`<button class="back" data-go="goals">プランに戻る</button><h1>参考資料</h1>${videosHtml(state.videos)}`;
+ if(page!=='home')html='<section class="screen '+page+'">'+html+'</section>';
  $('#app').innerHTML=html;$('#nav').innerHTML=[['home','今日'],['calendar','カレンダー'],['goals','プラン']].map(([p,l])=>`<button data-go="${p}" class="${page===p||(p==='goals'&&['detail','library'].includes(page))?'active':''}" ${page===p?'aria-current="page"':''}>${svg(p)}<span>${l}</span></button>`).join('')+`<button class="nav-add" data-new aria-label="新しい予定">${svg('plus')}</button>`;bind();
  if($('#weekPrev'))$('#weekPrev').onclick=()=>moveCalendar(-1);if($('#weekNext'))$('#weekNext').onclick=()=>moveCalendar(1);if($('#calendarToday'))$('#calendarToday').onclick=()=>{selectedDate=today;render()};if($('#calendarMode'))$('#calendarMode').onclick=()=>{calendarMode=calendarMode==='week'?'month':'week';render()};
  if($('#reviewPlan'))$('#reviewPlan').onclick=reviewPlan;if($('#undoRoadmap'))$('#undoRoadmap').onclick=undoRoadmap;animateView();if($('#manualTask'))$('#manualTask').onclick=manualTask;if($('#editPlan'))$('#editPlan').onclick=editPlan;
@@ -159,12 +160,28 @@ function acceptStep(){
  };
 }
 
+function addMenu(){
+ modal(`<h2>追加する</h2><div class="launch">
+ <button id="one"><i>✓</i><span>予定を追加<small>日付・時間・プランを選ぶ</small></span>›</button>
+ <button id="long"><i>⚑</i><span>目標を設定<small>入試・就職・資格の準備リスト</small></span>›</button>
+ ${typeof originalNewIdea==='function'?'':'<button id="assist"><i>✦</i><span>AI とプランを作る<small>動画・リンク・画像からも作成</small></span>›</button>'}
+ </div>`);
+ $('#one').onclick=()=>quickTask();
+ $('#long').onclick=focusEditor;
+ if($('#assist'))$('#assist').onclick=newIdea;
+}
 function quickTask(title=''){
- modal(`<h2>今日の予定</h2><form id="quick"><label>やること<input class="field" name="title" required maxlength="120" value="${esc(title)}" placeholder="例：古着の着こなしを研究する"></label><label>時間（分）<input class="field" name="minutes" type="number" min="1" max="1440" value="10" required></label><button class="primary">追加する</button></form>`);
+ const date=page==='calendar'?selectedDate:dayKey();
+ const active=page==='detail'?selectedGoal:focusGoal()?.id;
+ modal(`<h2>予定を追加</h2><form id="quick"><label>やること<input class="field" name="title" required maxlength="120" value="${esc(title)}" placeholder="例：英単語を20個覚える"></label><label>プラン<select name="goal" class="field"><option value="">指定なし</option>${state.goals.map(g=>`<option value="${esc(g.id)}" ${active===g.id?'selected':''}>${esc(g.title)}</option>`).join('')}</select></label>
+ <label>日付<input class="field" type="date" name="date" value="${date}" required></label>
+ <div class="timePair"><label>開始（任意）<input class="field" name="time" type="time"></label><label>時間（分）<input class="field" name="minutes" type="number" min="1" max="1440" value="10" required></label></div><button class="primary">追加する</button></form>`);
  $('#quick').onsubmit=e=>{
   e.preventDefault();const f=new FormData(e.target),title=f.get('title').trim();
-  if(title&&commit(()=>state.tasks.push({id:crypto.randomUUID(),title,minutes:+f.get('minutes'),goalId:focusGoal()?.id,date:dayKey(),done:false}))){
-   closeModal();render();$('#app .agenda')?.scrollIntoView({block:'nearest'});
+  if(title&&commit(()=>state.tasks.push({id:crypto.randomUUID(),title,minutes:+f.get('minutes'),goalId:f.get('goal')||null,date:f.get('date'),time:f.get('time'),done:false}))){
+   closeModal();selectedDate=f.get('date');
+   if(page==='calendar'||selectedDate!==dayKey())navigate('calendar');else navigate('home');
+   toast('予定を追加しました');
   }
  };
 }
@@ -200,7 +217,7 @@ function focusEditor(){
   if(commit(()=>{
    state.focusId=goal.id;state.goals.unshift(goal);
    state.tasks.push(...prepTasks(goal));
-  })){closeModal();render()}
+  })){closeModal();navigate("home")}
  };
 }
 function prepTasks(goal){
