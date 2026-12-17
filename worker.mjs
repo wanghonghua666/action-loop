@@ -54,6 +54,7 @@ export async function handle(request,env){
  }
  if(url.pathname.startsWith('/api/'))return json({error:'Not found'},404);
  const content=assets[url.pathname];if(content===undefined)return new Response('Not found',{status:404});
+ if(url.pathname.endsWith('.webp'))return new Response(Uint8Array.from(atob(content),c=>c.charCodeAt(0)),{headers:{'Content-Type':'image/webp','Cache-Control':'private, max-age=3600'}});
  const type=url.pathname.endsWith('.js')?'text/javascript':url.pathname.endsWith('.css')?'text/css':url.pathname.endsWith('.svg')?'image/svg+xml':'text/html';
  return new Response(content,{headers:{'Content-Type':type+'; charset=utf-8','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'}});
 }

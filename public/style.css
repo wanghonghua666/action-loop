@@ -120,3 +120,108 @@ body,.field,button{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",
 .focusDetail progress{width:100%;accent-color:#3675ed;display:block;height:9px;margin:7px 0}
 .focusNew{display:block;width:100%;font-size:14px;border-bottom:1px solid #eaeef5}
 .dayTitle #quickAdd{padding:0;font-size:21px;min-height:30px}
+.shell:has(.fieldScene){height:100dvh;min-height:0;overflow:hidden;position:relative;isolation:isolate;background:#ffe8ac;color:#533835}
+.shell:has(.fieldScene):before{content:"";position:absolute;inset:0 0 22%;background:linear-gradient(transparent 73%,#ffe8ac),url(/campus.webp) center/100% 100%;z-index:-1}
+.shell:has(.fieldScene) .brand{display:none}
+.shell:has(.fieldScene) main{display:grid;grid-template-rows:1fr 40px clamp(166px,30dvh,295px);padding:env(safe-area-inset-top) 0 calc(77px + env(safe-area-inset-bottom));height:100%;overflow:hidden}
+.fieldScene{position:relative;min-height:0;isolation:isolate}
+.shell:has(.fieldScene) button{font-weight:800;transition:transform .16s cubic-bezier(.2,1.9,.5,1)}
+.shell:has(.fieldScene) button:active{transform:scale(.92) translateY(2px);filter:brightness(1.13)}
+.heads{display:flex;justify-content:space-between;padding:9px 12px 6px;align-items:center}
+.fieldScene #person,#gear,.sideKeys button,.fieldScene .focusNew,.dayTitle #quickAdd{display:flex;align-items:center;justify-content:center;min-height:36px;color:#563c32;background:linear-gradient(white 40%,#ffedc8);border:2px solid white;box-shadow:0 2px #c28a46,0 4px 7px #57322244;border-radius:30px}
+.fieldScene #person{width:auto;max-width:79%;position:static;flex-direction:row;padding:0 10px 0 0;gap:8px;font-size:13px}
+.fieldScene #person:before,.fieldScene #person:after{display:none}
+#person b{padding:6px 11px;border-radius:18px;color:white;background:linear-gradient(#ff9c46,#ff5946);text-shadow:0 1px #ad4817}
+#person strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+#person span{color:#a95e00;font-size:11px}
+#gear{width:37px;font-size:18px}
+.fieldScene .focusCard{margin:2px 12px;display:flex;align-items:center;gap:10px;padding:0 12px 0 0;background:#fffcf3f5;border:3px solid white;box-shadow:0 3px #ac7743,0 6px 10px #24304540;border-radius:16px;overflow:hidden}
+.fieldScene .focusNew{margin:5px auto;width:88%}
+.focusCard header{position:relative;background:linear-gradient(#ff87bf,#f53582);flex:none;display:grid;justify-content:center;text-align:center;width:76px;height:59px;color:white;font-size:13px;font-weight:900;text-shadow:0 1px #af1954}
+.focusCard #focusEdit{color:white;min-height:0;padding:0;font-size:10px;grid-row:1}
+.focusCard #focusEdit:after{content:'';position:absolute;inset:0}
+.focusDetail{min-width:0;padding:4px 0}
+.focusDetail strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;color:#523735}
+.focusDetail small{font-size:11px;margin:0}
+.focusDetail progress{height:10px;margin:3px 0;appearance:none;border:1px solid #b89b84;border-radius:12px;background:#e5dcd4;overflow:hidden}
+.focusDetail progress::-webkit-progress-bar{background:#e5dcd4}
+.focusDetail progress::-webkit-progress-value{background:linear-gradient(90deg,#00bccd,#78de49,#ffdb18);box-shadow:inset 0 3px #ffffff65}
+.focusDetail span{display:none}
+.sideKeys{position:absolute;top:calc(50% + 53px);right:12px;transform:translateY(-50%);display:grid;gap:9px}
+.sideKeys button{flex-direction:column;width:55px;height:51px;border-radius:16px;font-size:10px}
+.sideKeys svg{height:25px;width:25px;filter:drop-shadow(0 2px white)}
+#ribbon{position:absolute;bottom:10px;left:12px;max-width:30%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;background:linear-gradient(#98e33c,#39a532);color:white;border:2px solid white;box-shadow:0 3px #318332;border-radius:6px 20px 20px 6px;font-size:11px;min-height:32px;text-shadow:0 1px 2px #226e17}
+#ribbon:before{content:'★ ';color:#ffed7d}
+.actor{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);height:min(60%,calc(100% - 130px));aspect-ratio:10/11}
+.actor>i{position:absolute;bottom:1%;left:15%;width:70%;height:10%;border-radius:100%;background:#652e4952;filter:blur(2px)}
+#wave,.actor .buddy{width:100%;height:100%;margin:0;display:block;padding:0;overflow:visible}
+.actor .buddy{animation:none;filter:drop-shadow(0 3px #8299bb) drop-shadow(0 1px 5px #2e519288);transform-origin:50% 95%}
+.torso,.face,.armL,.armR,.footL,.footR{transform-box:fill-box;transform-origin:50% 0}
+.face{transform-origin:center bottom}
+.reward{position:absolute;top:26%;left:50%;white-space:nowrap;color:#ff9a05;-webkit-text-stroke:5px white;paint-order:stroke fill;font:italic 900 28px/1.2 system-ui;filter:drop-shadow(0 3px 1px #914422);transform:translateX(-50%);pointer-events:none}
+.reward i{position:absolute;left:50%;top:75%;width:15px;height:21px;background:#ffe225;clip-path:polygon(50% 0,65% 37%,100% 50%,65% 63%,50% 100%,35% 63%,0 50%,35% 37%);opacity:0}
+.reward i:nth-child(3n){background:#ff5799}
+.reward i:nth-child(3n+1){background:#28daff}
+.air{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
+.air i{position:absolute;top:-10px;width:10px;height:6px;background:#ffd6ee;border-radius:90% 0;box-shadow:0 0 5px white}
+@media(prefers-reduced-motion:no-preference){
+.air i{animation-name:drift;animation-timing-function:linear;animation-iteration-count:infinite}
+.torso{animation:inhale 2.9s ease-in-out infinite}
+.face{animation:tilt 6s ease-in-out infinite}
+.armL{animation:swing 2.9s ease-in-out infinite}
+.armR{animation:swing 2.9s ease-in-out infinite reverse;animation-delay:-.9s}
+.hooray .buddy{animation:leap .78s both}
+.hooray .armL{animation:raised .8s}
+.hooray .armR{animation:raisedR .8s}
+.hooray .footL{animation:kick .75s}
+.hooray>i{animation:shrink .8s}
+.reward{animation:score 1.45s both}
+.reward i{animation:burst .78s .18s both}
+@keyframes drift{to{transform:translate(-65px,60dvh) rotate(490deg)}}
+@keyframes inhale{50%{transform:translateY(3%) scaleY(.97)}}
+@keyframes tilt{0%,70%,100%{transform:rotate(0)}80%,91%{transform:rotate(-7deg)}}
+@keyframes swing{50%{transform:rotate(13deg)}}
+@keyframes raised{35%,63%{transform:rotate(123deg)}}
+@keyframes raisedR{35%,63%{transform:rotate(-123deg)}}
+@keyframes kick{45%{transform:rotate(40deg)}}
+@keyframes shrink{45%{transform:scale(.52);opacity:.4}}
+@keyframes leap{0%,100%{transform:none}16%{transform:scale(1.1,.8)}31%{transform:translateY(-16%) scale(.95,1.08)}46%{transform:translateY(-25%) rotate(-4deg)}70%{transform:scale(1.13,.81)}85%{transform:scale(.98,1.05)}}
+@keyframes score{0%{opacity:0;transform:translate(-50%,0) scale(.3)}30%{opacity:1;transform:translate(-50%,-110%) scale(1.2)}75%{opacity:1;transform:translate(-50%,-130%)}100%{opacity:0;transform:translate(-50%,-175%)}}
+@keyframes burst{0%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(145deg)}}
+}
+.shell .dayTitle{position:relative;display:flex;align-items:center;padding:0 9px 0 14px;gap:8px;color:white;background:linear-gradient(106deg,#fa6549,#ffa226 58%,#ffb720);margin:0 11px;border-radius:15px 15px 3px 3px;border:2px solid white;text-shadow:0 1px 2px #a93812;font-weight:900;box-shadow:0 3px #c17426;z-index:1}
+.shell .dayTitle h1{color:white;font-size:18px;font-style:italic;font-weight:900}
+.dayTitle #quickAdd{min-height:29px;width:29px;padding:0;color:#db6a12;text-shadow:none}
+.logbook{overflow:auto;overscroll-behavior:contain;margin:0 11px;padding:6px 7px 9px;border:2px solid #fff;border-top:none;border-radius:0 0 18px 18px;background:#fffaf0ee;box-shadow:0 3px #cf9457,0 6px 10px #98572c44;scrollbar-width:thin}
+.logbook .agenda-item{--tone:#ff568e;margin:3px 0;align-items:center;padding:4px 6px 4px 0;gap:9px;border:1px solid #eddac2;border-radius:12px;background:#fff;overflow:hidden;box-shadow:0 2px #f3deb9}
+.logbook .agenda-item:nth-child(3n+2){--tone:#13afce}
+.logbook .agenda-item:nth-child(3n){--tone:#9667dc}
+.logbook .agenda-item.is-done{--tone:#62b443;background:#f6ffe9}
+.logbook .agenda-time{margin:-5px 0;align-self:stretch;flex:0 0 51px;background:linear-gradient(#ffffff30,transparent),var(--tone);color:white;display:grid;place-items:center;font-size:12px;font-weight:800;text-shadow:0 1px 2px #3e33436b;padding:0}
+.logbook .agenda-copy strong{font-size:14px;line-height:1.4;font-weight:700}
+.logbook .agenda-copy small{font-size:11px;gap:5px;margin:2px 0 0;line-height:1.4}
+.logbook .agenda-copy small span:nth-child(n+3){display:none}
+.logbook .check{height:32px;width:32px;margin:0 2px;background:linear-gradient(white,#fcf4da);border:2px solid #dfbf91;box-shadow:0 2px #cb9c59}
+.logbook .check.checked{background:linear-gradient(#b9ed36,#47bd30);border-color:white;box-shadow:0 2px #308f30}
+.logbook .nextStep,.logbook .empty-state{margin:5px 0;padding:10px 12px;border-radius:12px}
+.logbook .empty-symbol{display:none}
+.shell:has(.fieldScene) nav{position:absolute;inset:auto 0 0;gap:9px;background:transparent;border:none;backdrop-filter:none;padding:9px 12px max(10px,env(safe-area-inset-bottom))}
+.shell:has(.fieldScene) nav button{--top:#69d9ff;--end:#208ce9;--base:#1863ae;min-height:54px;gap:0;border:2px solid white;border-radius:18px;color:white;background:linear-gradient(#fff7,transparent 46%),linear-gradient(var(--top),var(--end));box-shadow:inset 0 -3px #0001,0 4px var(--base),0 6px 6px #61392240;text-shadow:0 1px 2px #39202288}
+.shell:has(.fieldScene) nav button:nth-child(1){--top:#c9f638;--end:#54b929;--base:#43882a}
+.shell:has(.fieldScene) nav button:nth-child(3){--top:#ef96ff;--end:#9953ef;--base:#7343a4}
+.shell:has(.fieldScene) nav button.nav-add{--top:#ffb347;--end:#ff5a39;--base:#bf4125;margin:0;width:54px;border-radius:50%}
+.shell:has(.fieldScene) nav svg{stroke-width:2.4;filter:drop-shadow(0 2px 0 #0002)}
+body:has(.fieldScene) #toast{bottom:calc(85px + env(safe-area-inset-bottom))}
+@media(max-height:680px){
+ .shell:has(.fieldScene) main{grid-template-rows:minmax(0,1fr) 38px 29dvh}
+ .sideKeys{gap:5px;top:calc(50% + 50px)}
+ .sideKeys button{height:40px;width:47px}
+ .sideKeys svg{height:19px}
+ .actor{height:min(54%,calc(100% - 123px))}
+ .logbook .agenda-item{padding-block:1px}
+}
+@media(max-height:560px){
+ .shell:has(.fieldScene) main{grid-template-rows:245px 40px 175px;overflow:auto}
+ .shell:has(.fieldScene) nav{position:fixed;left:50%;transform:translateX(-50%)}
+ .shell:has(.fieldScene):before{height:320px}
+}
