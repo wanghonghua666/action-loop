@@ -1,3 +1,7 @@
 import http from 'node:http';import {readFile} from 'node:fs/promises';
+import {DatabaseSync} from 'node:sqlite';
+const sqlite=new DatabaseSync(':memory:');
+sqlite.exec(await readFile('drizzle/0000_accounts.sql','utf8'));
+const DB={prepare(sql){return {bind(...args){const stmt=sqlite.prepare(sql);return {first:()=>stmt.get(...args),run:()=>({meta:stmt.run(...args)})}}}}};
 const {default:worker}=await import('./dist/server/index.js');
-http.createServer(async(req,res)=>{try{const chunks=[];for await(const c of req)chunks.push(c);const request=new Request('http://localhost:4173'+req.url,{method:req.method,headers:req.headers,...(!['GET','HEAD'].includes(req.method)?{body:Buffer.concat(chunks)}:{})});const r=await worker.fetch(request,process.env);res.writeHead(r.status,Object.fromEntries(r.headers));res.end(Buffer.from(await r.arrayBuffer()))}catch{res.writeHead(500);res.end('Server error')}}).listen(4173,'127.0.0.1',()=>console.log('http://localhost:4173'));
+http.createServer(async(req,res)=>{try{const chunks=[];for await(const c of req)chunks.push(c);const request=new Request('http://localhost:4173'+req.url,{method:req.method,headers:{...req.headers,"oai-authenticated-user-id":"local-dev"},...(!['GET','HEAD'].includes(req.method)?{body:Buffer.concat(chunks)}:{})});const r=await worker.fetch(request,{...process.env,DB});res.writeHead(r.status,Object.fromEntries(r.headers));res.end(Buffer.from(await r.arrayBuffer()))}catch{res.writeHead(500);res.end('Server error')}}).listen(4173,'127.0.0.1',()=>console.log('http://localhost:4173'));

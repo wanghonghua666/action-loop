@@ -1,11 +1,55 @@
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dayKey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const shiftDay=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return dayKey(d)};
-let state;try{state=JSON.parse(localStorage.getItem('action-loop-v1'))}catch{}
-if(!state||!['goals','tasks','videos','events'].every(k=>Array.isArray(state[k])))state={goals:[],tasks:[],videos:[],events:[]};
+let state={goals:[],tasks:[],videos:[],events:[]};
+let identity=null,revision=0,saving=false,pending=false,conflict=false;
+function syncNotice(message,action,label){
+ const el=$('#syncNotice');el.replaceChildren();el.hidden=!message;
+ if(!message)return;
+ el.textContent=message+' ';
+ if(action){const b=document.createElement('button');b.textContent=label;b.onclick=action;el.append(b)}
+}
+async function loadAccount(){
+ try{
+  const r=await fetch('/api/account',{cache:'no-store'});
+  if(r.status===401){
+   $('#app').innerHTML='<section class="screen"><h1>Action Loop</h1><p>ログインして、目標と学習の記録を始めましょう。</p><a href="/signin-with-chatgpt" target="_top">ChatGPT でログイン</a></section>';return
+  }
+  if(!r.ok)throw Error();
+  const data=await r.json();
+  identity=data.owner;revision=data.revision;
+  if(data.state)state=data.state;
+  render();
+  if(!data.state)editPerson();
+ }catch{syncNotice('読み込めませんでした',()=>location.reload(),'再試行')}
+}
+function save(){
+ if(!identity||conflict)return false;
+ pending=true;flushChanges();return true
+}
+async function flushChanges(){
+ if(saving||conflict||!pending)return;
+ saving=true;
+ try{
+  while(pending){
+   pending=false;
+   const r=await fetch('/api/account',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({owner:identity,revision,state})});
+   if([401,403,409].includes(r.status)){
+    conflict=true;
+    syncNotice('ログイン状態または保存内容が変わりました。未保存の変更は破棄されます。',()=>{pending=false;location.reload()},'再読み込み');return
+   }
+   if(!r.ok)throw Error(r.status===413?'容量を超えました':'未保存');
+   revision=(await r.json()).revision;syncNotice('');
+  }
+ }catch(e){pending=true;syncNotice(e.message==='容量を超えました'?e.message:'未保存',flushChanges,'再試行')}
+ finally{saving=false}
+}
+window.addEventListener('online',flushChanges);
+window.addEventListener('beforeunload',e=>{if(pending||saving){e.preventDefault();e.returnValue=''}});
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 let page='home',selectedGoal=null,selectedDate=dayKey(),calendarMode='week',busy=false,draft=null;
 function toast(s,undo){const box=$('#toast');box.replaceChildren();const text=document.createElement('span');text.textContent=s;box.append(text);if(undo){const button=document.createElement('button');button.textContent='元に戻す';button.onclick=()=>{clearTimeout(toast.timer);box.style.display='none';undo()};box.append(button)}box.style.display='flex';softEnter(box,'step');clearTimeout(toast.timer);toast.timer=setTimeout(()=>box.style.display='none',undo?8000:3500)}
-function save(){try{localStorage.setItem('action-loop-v1',JSON.stringify(state));return true}catch{toast('保存できません。ブラウザの空き容量を確認してください。');return false}}
+
 function commit(change){const old=structuredClone(state);change();if(save())return true;state=old;return false}
 function modal(html,expanded=false){prepareModal();$('#modal').scrollTop=0;const wasOpen=$('#modal').open;$('#modal').classList.toggle('expanded',expanded);$('#modal').innerHTML='<button class="close" aria-label="閉じる">×</button>'+html;$('#modal .close').onclick=()=>{if(busy)return toast('処理が終わるまでお待ちください');closeModal()};if(!$('#modal').open)$('#modal').showModal();if(!wasOpen)softEnter($('#modal'),'sheet');else softEnter($('#modal'),'step')}
 function navigate(p){page=p;render();window.scrollTo(0,0)}
@@ -75,8 +119,8 @@ function videosHtml(vs){return vs.length?vs.map(v=>`<button class="reference" da
 function manualTask(){modal('<h2>行動を追加</h2><form id="manualForm"><label>やること<input id="manualTitle" class="field" maxlength="160" required></label><label>目安（分）<input id="manualMinutes" class="field" type="number" min="1" max="240" value="15" required></label><label>日付（任意）<input id="manualDate" class="field" type="date"></label><button class="primary">追加する</button></form>');$('#manualForm').onsubmit=e=>{e.preventDefault();const title=$('#manualTitle').value.trim(),minutes=+$('#manualMinutes').value,date=$('#manualDate').value;if(!title)return;if(commit(()=>state.tasks.push({id:crypto.randomUUID(),title,minutes,date,goalId:selectedGoal,done:false}))){closeModal();render()}}}
 function editPlan(){const g=state.goals.find(g=>g.id===selectedGoal);modal(`<h2>プランの設定</h2><form id="planForm"><label>名前<input id="planName" class="field" maxlength="120" value="${esc(g.title)}" required></label><label>今の状態（任意）<input id="planCurrent" class="field" maxlength="200" value="${esc(g.current||'')}"></label><label>目標日（任意）<input id="planDeadline" class="field" type="date" value="${esc(g.deadline||'')}"></label><button class="primary">保存する</button></form>`);$('#planForm').onsubmit=e=>{e.preventDefault();const title=$('#planName').value.trim(),current=$('#planCurrent').value,deadline=$('#planDeadline').value;if(!title)return;if(commit(()=>Object.assign(g,{title,current,deadline}))){closeModal();render()}}}
 function newIdea(){if(busy)return;modal(`<h2>何をしてみたい？</h2><form id="ideaForm"><textarea id="ideaText" class="idea-input" rows="4" maxlength="1000" placeholder="今夜はパスタを作りたい。\n100日かけて、英語を続けたい。" aria-label="やってみたいこと"></textarea><div class="attachments"><button type="button" id="attachLink">リンク・動画</button><button type="button" id="attachImage">画像</button><button type="button" id="voiceIdea">音声</button><input id="ideaImage" type="file" accept="image/jpeg,image/png,image/webp" hidden></div><p id="attachmentName" class="muted"></p><button class="primary">プランを考える</button><p id="intentStatus" role="status"></p><small>入力はAIによる提案の作成に使用します。</small></form>`);$('#attachLink').onclick=()=>{const note=$('#ideaText').value;upload();$('#note').value=note};$('#attachImage').onclick=()=>$('#ideaImage').click();$('#ideaImage').onchange=()=>{$('#attachmentName').textContent=$('#ideaImage').files[0]?.name||''};$('#voiceIdea').onclick=()=>{const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Speech)return toast('このブラウザでは音声入力を利用できません。キーボードのマイクをご利用ください。');const rec=new Speech();rec.lang='ja-JP';rec.onresult=e=>{if($('#ideaText'))$('#ideaText').value+=e.results[0][0].transcript};rec.onerror=()=>toast('音声を聞き取れませんでした。文字でも入力できます。');rec.start();toast('お話しください')};$('#ideaForm').onsubmit=async e=>{e.preventDefault();const text=$('#ideaText').value.trim(),file=$('#ideaImage').files[0];if(!text&&!file)return toast('やってみたいことを入力してください');if(file){if(file.size>8*1024*1024)return toast('画像は8MB以内にしてください');busy=true;$('#intentStatus').textContent='画像を確認しています…';$('#ideaForm').querySelectorAll('button,textarea').forEach(x=>x.disabled=true);try{const f=new FormData();f.append('image',file);f.append('note',text);f.append('stage','observe');const r=await fetch('/api/analyze',{method:'POST',body:f});const data=await r.json();if(!r.ok)throw Error(data.error);draft={observation:data,note:text,source:'',history:[],choice:null};busy=false;chooseIntent()}catch(err){$('#intentStatus').textContent=err.message;busy=false;$('#ideaForm').querySelectorAll('button,textarea').forEach(x=>x.disabled=false)}return}draft={observation:{title:'やってみたいこと',summary:text,context:'ユーザー自身の希望です。動画の観察ではありません。'+text,uncertainty:'',choices:[{label:'実行できるプランにする',kind:'plan'},{label:'まず詳しく知る',kind:'info'}]},note:text,source:'',history:[],choice:0};requestIntent(text,'plan')}}
-$('#settings').onclick=()=>modal('<h2>設定</h2><p class="muted">プランと記録はこのブラウザに保存されます。端末間の同期・外部カレンダー連携はまだありません。</p><details class="quiet-details"><summary>AIについて</summary><p>リンク解析にはSupadata、提案の作成にはGoogleを使用します。提案は内容を確認してから予定に追加してください。</p></details>');
-$('#modal').addEventListener('cancel',e=>{e.preventDefault();if(!busy)closeModal()});render();
+$('#settings').onclick=()=>modal('<h2>設定</h2><p class="muted">プロフィールと予定はアカウントに保存されます。別の端末での変更は再読み込みで反映されます。</p><p><a href="/signout-with-chatgpt" target="_top">ログアウト</a></p><details class="quiet-details"><summary>AIについて</summary><p>リンク解析にはSupadata、提案の作成にはGoogleを使用します。提案は内容を確認してから予定に追加してください。</p></details>');
+$('#modal').addEventListener('cancel',e=>{e.preventDefault();if(!busy)closeModal()});loadAccount();
 document.fonts.ready.then(()=>document.documentElement.dataset.fontsLoaded=String(document.fonts.check('16px "Noto Sans JP"','今日')));
 
 function skillOf(t){
@@ -161,7 +205,7 @@ function editPerson(){
  <label>生年月日（任意）<input class="field" name="birth" type="date" min="1900-01-01" max="${dayKey()}" value="${esc(p.birth)}"></label>
  <p class="muted">年齢を初期レベルとし、500時間ごとに1レベル上がります。未設定の場合はLv.1から始まります。</p>
 
- <p class="muted">このブラウザにのみ保存されます。</p><button class="primary">保存</button></form>`,true);
+ <p class="muted">このアカウントに保存されます。</p><button class="primary">保存</button></form>`,true);
  $('#editPerson').onsubmit=e=>{
   e.preventDefault();const f=new FormData(e.target);
   if(commit(()=>{state.person={name:f.get('nickname').trim(),birth:f.get('birth'),badges:p.badges||[]}})){closeModal();render()}

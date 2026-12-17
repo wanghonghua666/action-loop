@@ -121,7 +121,8 @@ body,.field,button{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",
 .focusNew{display:block;width:100%;font-size:14px;border-bottom:1px solid #eaeef5}
 .dayTitle #quickAdd{padding:0;font-size:21px;min-height:30px}
 .shell:has(.fieldScene){height:100dvh;min-height:0;overflow:hidden;position:relative;isolation:isolate;background:#82cbfa;color:#533835}
-.shell:has(.fieldScene):before{content:"";position:absolute;inset:-7px;filter:blur(clamp(2px,.75vw,3.5px)) saturate(.9);background:url(/campus.webp?v=pixel5) center/100% 100%;image-rendering:pixelated;z-index:-1}
+.shell:has(.fieldScene):before{position:absolute}
+.shell:has(.fieldScene,.screen)::before{content:"";inset:-7px;filter:blur(clamp(2px,.75vw,3.5px)) saturate(.9);background:url(/campus.webp?v=pixel5) center/100% 100%;image-rendering:pixelated;z-index:-1}
 .shell:has(.fieldScene) .brand{display:none}
 .shell:has(.fieldScene) main{display:grid;grid-template-rows:minmax(0,1fr) 36px 65px;padding:env(safe-area-inset-top) 0 calc(77px + env(safe-area-inset-bottom));height:100%;overflow:hidden}
 .fieldScene{position:relative;min-height:0;isolation:isolate}
@@ -245,7 +246,7 @@ body{background:#c8e5fb}
 .shell nav button{font-weight:800;font-size:11px;transition:transform .16s cubic-bezier(.2,1.8,.5,1)}
 .shell nav button.active{box-shadow:inset 0 0 0 2px #fff9,0 4px var(--base),0 0 0 2px #fff8,0 5px 10px #45355c55}
 .shell:has(.screen){position:relative;isolation:isolate;background:transparent}
-.shell:has(.screen):before{content:"";position:fixed;inset:0;margin:auto;width:min(480px,100vw);background:url(/campus.webp?v=pixel5) center/100% 100%;image-rendering:pixelated;z-index:-1}
+.shell:has(.screen)::before{position:fixed;margin:auto;width:calc(min(480px,100vw) + 14px);clip-path:inset(7px)}
 .shell:has(.screen) main{padding:calc(15px + env(safe-area-inset-top)) 12px calc(98px + env(safe-area-inset-bottom))}
 
 .screen,dialog{--deep:#7139ac;--light:#cc8dff;--mid:#9958ea;--ink:#493352}
@@ -392,3 +393,5 @@ dialog#modal .field:focus{outline:2px solid #ffad41}
 #localClip .clipRow{display:flex;align-items:center;gap:6px;margin:5px 0}
 #localClip .clipRow input{margin:0;font-size:14px}
 #localClip .clipRow input[type=number]{width:72px;flex:none}
+
+#syncNotice:not([hidden]){position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:50;width:min(92vw,410px);padding:10px;background:white;color:#812739;border-radius:14px;box-shadow:0 3px 15px #0003}
