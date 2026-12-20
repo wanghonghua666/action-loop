@@ -5,7 +5,10 @@ import {InputError,linkPart,removeGeminiFile} from './link-input.mjs';
 const json=(value,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'no-store'}});
 export async function handle(request,env){
  const url=new URL(request.url);
- if(url.pathname==='/api/status')return json({configured:!!env.GEMINI_API_KEY,linkConfigured:!!env.SUPADATA_API_KEY});
+ const user=request.headers.get('oai-authenticated-user-id');
+ if(url.pathname==='/api/account')return accountState(request,env,user);
+ if(env.DB&&url.pathname.startsWith('/api/')&&!user)return json({},401);
+ if(url.pathname==='/api/status')return json({configured:!!env.GEMINI_API_KEY,linkConfigured:!!env.SUPADATA_API_KEY,...(env.SOCIALKIT_API_KEY?{socialKit:true}:{})});
  if(url.pathname==='/api/analysis-status'){
   if(request.method!=='POST')return json({error:'POST required'},405);
   if(request.headers.get('origin')!==url.origin)return json({error:'許可されていないリクエストです'},403);
@@ -34,7 +37,7 @@ export async function handle(request,env){
    if(note.length>1000||link.length>2048)return json({error:'メモは1000文字、リンクは2048文字以内にしてください。'},400);
    const hasVideo=video&&typeof video.arrayBuffer==='function'&&video.size>0;
    if(hasVideo&&link)return json({error:'リンクか動画ファイルのどちらかを選んでください。'},400);
-   if(link&&form.get('stage')==='observe')return json(await startSupadata(link,env),202);
+   if(link&&form.get('stage')==='observe'&&env.SUPADATA_API_KEY)return json(await startSupadata(link,env),202);
    let media;
    if(link){media=await linkPart(link,env);uploadedFile=media._uploadedFileName;delete media._uploadedFileName}else{
     if(!hasVideo||video.size>(form.has('image')?8:12)*1024*1024)return json({error:'動画リンクまたは1〜12MBの動画を選んでください。'},400);
@@ -54,7 +57,34 @@ export async function handle(request,env){
  }
  if(url.pathname.startsWith('/api/'))return json({error:'Not found'},404);
  const content=assets[url.pathname];if(content===undefined)return new Response('Not found',{status:404});
+ if(url.pathname.endsWith('.webp'))return new Response(Uint8Array.from(atob(content),c=>c.charCodeAt(0)),{headers:{'Content-Type':'image/webp','Cache-Control':'private, max-age=3600'}});
  const type=url.pathname.endsWith('.js')?'text/javascript':url.pathname.endsWith('.css')?'text/css':url.pathname.endsWith('.svg')?'image/svg+xml':'text/html';
  return new Response(content,{headers:{'Content-Type':type+'; charset=utf-8','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'}});
 }
 export default {fetch:handle};
+
+async function accountState(request,env,user){
+ const headers={'Cache-Control':'private, no-store'};
+ const reply=(body,status=200)=>Response.json(body,{status,headers});
+ if(!user)return reply({error:'sign-in required'},401);
+ if(!env.DB)return reply({error:'storage unavailable'},503);
+ const db=env.DB;
+ if(request.method==='GET'){
+  const row=await db.prepare('SELECT revision, payload FROM accounts WHERE owner = ?').bind(user).first();
+  return reply({owner:user,revision:row?.revision||0,state:row?JSON.parse(row.payload):null});
+ }
+ if(request.method!=='PUT')return reply({},405);
+ if(request.headers.get('origin')!==new URL(request.url).origin)return reply({},403);
+ if(!request.headers.get('content-type')?.startsWith('application/json'))return reply({},415);
+ const raw=await request.text();
+ if(new TextEncoder().encode(raw).length>1500000)return reply({},413);
+ let body;try{body=JSON.parse(raw)}catch{return reply({},400)}
+ if(body?.owner!==user)return reply({},403);
+ const {state,revision}=body;
+ if(!Number.isSafeInteger(revision)||revision<0||!state||!['tasks','goals','events','videos'].every(k=>Array.isArray(state[k])))return reply({},400);
+ const payload=JSON.stringify(state);
+ const result=revision===0
+ ? await db.prepare('INSERT INTO accounts (owner,revision,payload) VALUES (?,1,?) ON CONFLICT(owner) DO NOTHING').bind(user,payload).run()
+ : await db.prepare('UPDATE accounts SET payload=?, revision=revision+1 WHERE owner=? AND revision=?').bind(payload,user,revision).run();
+ return result.meta.changes===1?reply({revision:revision+1}):reply({},409);
+}
