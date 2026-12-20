@@ -37,7 +37,7 @@ export async function handle(request,env){
    if(note.length>1000||link.length>2048)return json({error:'メモは1000文字、リンクは2048文字以内にしてください。'},400);
    const hasVideo=video&&typeof video.arrayBuffer==='function'&&video.size>0;
    if(hasVideo&&link)return json({error:'リンクか動画ファイルのどちらかを選んでください。'},400);
-   if(link&&form.get('stage')==='observe')return json(await startSupadata(link,env),202);
+   if(link&&form.get('stage')==='observe'&&env.SUPADATA_API_KEY)return json(await startSupadata(link,env),202);
    let media;
    if(link){media=await linkPart(link,env);uploadedFile=media._uploadedFileName;delete media._uploadedFileName}else{
     if(!hasVideo||video.size>(form.has('image')?8:12)*1024*1024)return json({error:'動画リンクまたは1〜12MBの動画を選んでください。'},400);

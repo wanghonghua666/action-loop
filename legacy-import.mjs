@@ -1,29 +1,54 @@
 function showVideo(id){const v=state.videos.find(v=>v.id===id);modal(`<h2>${esc(v.title)}</h2><p>${esc(v.summary)}</p>${v.note?`<div class="notice"><strong>あなたのメモ</strong><p>${esc(v.note)}</p></div>`:''}${v.source?`<p><a href="${esc(v.source)}" target="_blank" rel="noopener noreferrer">元の動画を開く</a></p>`:''}${v.answer?sourceLinks(v.answer.sources)+sourceLinks(v.answer.searchLinks):''}${v.answer?.searchSuggestions?'<iframe id="savedSearchSuggestions" title="Google検索の候補" sandbox="allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe>':''}${state.tasks.some(t=>t.videoId===id)?`<h3>実践リスト</h3>${taskList(state.tasks.filter(t=>t.videoId===id))}`:''}`);if($('#savedSearchSuggestions'))$('#savedSearchSuggestions').srcdoc=v.answer.searchSuggestions;bind()}
 async function upload(){
  if(busy)return;
- modal('<h2>動画を取り込む</h2><p class="muted">まず動画を確認して、あなたの目的を聞きます。</p><form id="uploadForm"><fieldset class="import-modes"><legend>取り込み方法</legend><label><input type="radio" name="importMode" value="link" checked> リンク</label><label><input type="radio" name="importMode" value="file"> ファイル</label></fieldset><div id="linkFields"><label>動画リンク<input id="source" class="field" type="url" maxlength="2048" placeholder="https://www.youtube.com/shorts/…" required></label><details class="quiet-details"><summary>対応リンク</summary><p class="muted">Instagram / YouTube / TikTok / Facebook / X。非公開・ログインが必要な動画は読み取れません。</p></details></div><div id="fileFields" hidden><label>動画ファイル<input id="file" class="field" type="file" accept="video/mp4,video/webm,video/quicktime" disabled></label><p class="muted">MP4・MOV・WebM / 最大12MB</p></div><label>AIへのメモ（任意）<textarea id="note" class="field" rows="2" maxlength="1000" placeholder="例：初心者です。この動画の方法を使って、毎日10分で英語を勉強したい。"></textarea></label><p class="muted">リンクはSupadataで分析し、目的に合わせた回答はGoogleで作成します。</p><button class="primary" id="analyze">動画を確認する</button><p id="status" role="status"></p></form>');
- addLocalClip();
- const formNode=$('#uploadForm');
- fetch('/api/status').then(r=>r.json()).then(info=>{
-  if($('#uploadForm')!==formNode)return;
-  if(!info.configured&&!info.linkConfigured){
-   $('#analyze').hidden=true;$('#analyze').disabled=true;
-   $('#status').textContent='この環境では自動解析は未設定です。下の端末内ツールを使えます。';
-   $('#note').parentElement.hidden=true;
-   formNode.onsubmit=e=>e.preventDefault();
-  }
- }).catch(()=>{});
+ modal(`<h2>動画から予定を作る</h2><form id="uploadForm">
+ <label>動画リンク<input id="source" class="field" type="url" maxlength="2048" placeholder="https://www.youtube.com/shorts/…" required></label>
+ <label>やりたいこと（任意）<input id="note" class="field" maxlength="160" placeholder="例：このストレッチを試す"></label>
+ <button class="primary" id="analyze">予定を作る</button><p id="status" role="status">接続を確認しています…</p>
+ <button class="text-action" type="button" id="switchClip">動画ファイルを使う</button>
+ <button type="button" hidden id="manualClip" class="text-action">解析せずに予定に追加</button></form>
+ <details id="toolsClip"><summary>字幕・メモ・画像を使う</summary></details>`);
+ addLocalClip();$('#toolsClip').append($('#localClip'));
  let mode='link';
- document.querySelectorAll('[name="importMode"]').forEach(el=>el.onchange=()=>{mode=el.value;$('#linkFields').hidden=mode!=='link';$('#fileFields').hidden=mode!=='file';$('#source').disabled=mode!=='link';$('#source').required=mode==='link';$('#file').disabled=mode!=='file';$('#file').required=mode==='file';if(!$('#analyze').hidden)$('#status').textContent=''});
- $('#uploadForm').onsubmit=async e=>{
+ const formNode=$('#uploadForm'),status=$('#status'),btn=$('#analyze'),sourceField=$('#source');
+ const config=fetch('/api/status',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+ function refreshClip(info){
+  if(formNode!==$('#uploadForm'))return;
+  btn.textContent=info?.configured?'動画を解析してプランを作る':mode==='link'?'リンクを今日の予定に追加':'メモを今日の予定に追加';
+  status.textContent=info?.configured?(info.linkConfigured?'リンクはSupadata、計画はGoogleで処理します。':'公開YouTube・Shorts、動画ファイルはGoogleで解析します。'):'自動解析は現在利用できません。動画内容は解析せず、今日の予定に保存します。';
+ }
+ config.then(refreshClip);
+ const fileLabel=document.createElement('label');
+ fileLabel.innerHTML='動画ファイル<input id="file" class="field" type="file" accept="video/*">';
+ sourceField.parentElement.after(fileLabel);fileLabel.hidden=true;
+ $('#switchClip').onclick=async()=>{
+  mode=mode==='link'?'file':'link';fileLabel.hidden=mode==='link';sourceField.parentElement.hidden=mode==='file';sourceField.disabled=mode==='file';
+  $('#switchClip').textContent=mode==='link'?'動画ファイルを使う':'リンクを使う';
+  $('#manualClip').hidden=true;refreshClip(await config);
+ };
+ function manual(){
+  const source=mode==='link'?sourceField.value.trim():'',note=$('#note').value.trim();
+  if(mode==='link'&&!safeClip(source)){status.textContent='https:// から始まる動画リンクを入力してください。';return}
+  if(!source&&!note){status.textContent='やりたいことを入力してください。動画ファイル自体は保存されません。';return}
+  const title=note||'動画を見て実践する（'+new URL(source).hostname+'）';
+  const id=crypto.randomUUID();
+  if(commit(()=>{
+   state.videos.push({id,title,source,note,summary:'手動で保存した予定です。',createdAt:new Date().toISOString()});
+   state.tasks.push({id:crypto.randomUUID(),title,date:dayKey(),minutes:10,done:false,videoId:id,evidence:title,goalId:focusGoal()?.id});
+  })){closeModal();navigate('home');toast('今日の予定に追加しました（10分・変更可）')}
+ }
+ $('#manualClip').onclick=manual;
+ formNode.onsubmit=async e=>{
   e.preventDefault();if(busy)return;
-  const source=mode==='link'?$('#source').value.trim():'',note=$('#note').value.trim(),f=$('#file').files[0];
-  if(mode==='link'&&!/^https:\/\//i.test(source))return toast('HTTPSの動画リンクを入力してください');
-  if(mode==='file'&&(!f||!f.size||f.size>12*1024*1024))return toast('12MB以内の動画を選んでください');
+  const info=await config;if(formNode!==$('#uploadForm')||busy)return;
+  if(!info?.configured)return manual();
+  const source=mode==='link'?sourceField.value.trim():'',note=$('#note').value.trim(),f=$('#file').files[0];
+  if(mode==='link'&&!safeClip(source)){status.textContent='HTTPS のリンクを入力してください';return}
+  if(mode==='file'&&(!f||!f.size||f.size>12*1024*1024)){status.textContent='12MB以内の動画を選んでください';return}
   const form=new FormData();if(mode==='link')form.append('url',source);else form.append('video',f);form.append('stage','observe');form.append('note',note);form.append('goals',JSON.stringify(state.goals.map(g=>g.title)));
   busy=true;$('#uploadForm').querySelectorAll('input,textarea,button').forEach(el=>el.disabled=true);$('#status').className='';$('#status').textContent=mode==='link'?'リンク先の動画を読み取り、メモを参考に分析しています…':'動画を送信・分析しています…';
-  try{const data=await analyzeVideo(form,source);draft={observation:data,source,note,history:[],choice:null};$('#modal').close();chooseIntent()}
-  catch(err){if($('#status')){$('#status').textContent=err.name==='TimeoutError'?'時間がかかりすぎています。短い動画で再試行してください。':err.message;$('#status').className='error';if(!$('#clipText').value)$('#clipText').value=note;$('#status').scrollIntoView({block:'center'})}}
+  try{const data=await analyzeVideo(form,source);draft={observation:data,source,note,history:[],choice:null};const intent=note||data.choices.find(c=>c.kind==='plan')?.label||data.title+'を実践する';status.textContent='プランを作成しています…';const profile=await planningCall({action:'profile',start:dayKey(),intent,observation:data});busy=false;planningForm({profile,intent,sourceDraft:draft,mode:profile.mode})}
+  catch(err){if($('#status')){$('#status').textContent=err.name==='TimeoutError'?'時間がかかりすぎています。短い動画で再試行してください。':err.message;$('#manualClip').hidden=false;$('#status').className='error';if(!$('#clipText').value)$('#clipText').value=note;$('#status').scrollIntoView({block:'center'})}}
   finally{busy=false;if($('#uploadForm')){$('#uploadForm').querySelectorAll('input,textarea,button').forEach(el=>el.disabled=false);$('#source').disabled=mode!=='link';$('#file').disabled=mode!=='file'}}
  }
 }
@@ -76,7 +101,7 @@ function addLocalClip(seed=''){
  $('#copyClip').onclick=async()=>{try{await navigator.clipboard.writeText($('#clipPrompt').value);$('#copyClip').textContent='コピーしました'}catch{$('#clipPrompt').select()}};
  $('#frames').onclick=async e=>{
   const f=$('#file')?.files[0],out=$('#sheetOut'),btn=e.currentTarget;
-  if(!f){const input=$('[name="importMode"][value="file"]');input?.click();$('#file')?.click();out.textContent='ファイルを選択後、もう一度押してください。';return}
+  if(!f){if(!$('#file'))return;if(!$('#source').disabled)$('#switchClip').click();$('#file')?.click();out.textContent='ファイルを選択後、もう一度押してください。';return}
   btn.disabled=true;out.textContent='画像を作成中…';
   try{const data=await extractSheet(f);out.innerHTML='<img alt="動画の6つの場面"><a download="frames.jpg">画像を保存</a>';out.querySelector('img').src=out.querySelector('a').href=data}
   catch(err){out.textContent=err.message}finally{btn.disabled=false}
@@ -94,7 +119,7 @@ function addLocalClip(seed=''){
     items.push({id:crypto.randomUUID(),title:title.value.trim(),minutes:+time.value,date:dayKey(),done:false})
    }
    if(!items.length){box.querySelector('p').textContent='候補を選択してください。';return}
-   const raw=$('#source')?.value.trim()||'';
+   const raw=$('#source')?.disabled?'':$('#source')?.value.trim()||'';
    let source='';try{const u=new URL(raw);if(u.protocol==='https:'&&!u.username&&!u.password)source=u.href}catch{}
    const id=crypto.randomUUID();
    if(commit(()=>{
@@ -104,4 +129,8 @@ function addLocalClip(seed=''){
   };
   box.scrollIntoView({block:'nearest'})
  };
+}
+
+function safeClip(raw){
+ try{const u=new URL(raw);return u.protocol==='https:'&&!u.username&&!u.password}catch{return false}
 }

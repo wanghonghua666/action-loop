@@ -27,3 +27,14 @@ test('large Instagram video uses Files API and deletes temporary file after mode
  if(url.endsWith(':generateContent')){assert.ok(JSON.parse(opts.body).contents[0].parts[0].fileData);assert.equal(JSON.parse(opts.body).contents[0].parts[0]._uploadedFileName,undefined);return new Response('',{status:503})}
  if(opts.method==='DELETE'&&url.endsWith('/files/test123')){deleted=true;return new Response('',{status:200})}assert.fail('unexpected request');
  });const r=await handle(linkRequest('https://instagram.com/reel/abc/'),{GEMINI_API_KEY:'fake'});assert.equal(r.status,503);assert.equal(deleted,true)});
+const observation={title:'ダンス',summary:'子供たちが踊る展示映像。',uncertainty:'舞種は未確定。',context:'00:00 子供たちが順番に足のステップを披露。教学ではない。',choices:[{label:'舞種を知りたい',kind:'info'},{label:'入門教程を探す',kind:'search'},{label:'動きを練習する',kind:'plan'}]};
+test('Shorts observation without Supadata uses Gemini directly',async t=>{
+ t.mock.method(globalThis,'fetch',async(url,options)=>{
+  assert.match(url,/generativelanguage/);
+  assert.match(options.body,/dQw4w9WgXcQ/);
+  return Response.json({candidates:[{content:{parts:[{text:JSON.stringify(observation)}]}}]});
+ });
+ const f=new FormData();f.append('url','https://www.youtube.com/shorts/dQw4w9WgXcQ');f.append('stage','observe');
+ const r=await handle(req('/api/analyze',{method:'POST',headers:{origin:'https://app.test'},body:f}),{GEMINI_API_KEY:'example'});
+ assert.equal(r.status,200);assert.equal((await r.json()).title,observation.title);
+});
