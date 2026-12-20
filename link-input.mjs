@@ -20,6 +20,25 @@ export async function linkPart(value,env={}){
   if(!/^[A-Za-z0-9_-]{11}$/.test(id||''))throw new InputError('YouTubeの動画ページまたはShortsのリンクを入力してください。');
   return remotePart('https://www.youtube.com/watch?v='+id);
  }
+ if(env.SOCIALKIT_API_KEY){
+  const ig=['instagram.com','www.instagram.com','m.instagram.com'].includes(host)&&/^\/(reels?|p|tv)\/[A-Za-z0-9_-]+\/?$/.test(u.pathname);
+  const tt=['tiktok.com','www.tiktok.com','vm.tiktok.com','vt.tiktok.com','m.tiktok.com'].includes(host)&&u.pathname.length>1;
+  if(ig||tt){
+   const platform=ig?'instagram':'tiktok';
+   const failure='動画を取得できませんでした。公開リンクまたは動画ファイルをお試しください。';
+   const reply=await fetch('https://api.socialkit.dev/'+platform+'/download',{
+    method:'POST',redirect:'error',signal:AbortSignal.timeout(45000),
+    headers:{'content-type':'application/json','x-access-key':env.SOCIALKIT_API_KEY},
+    body:JSON.stringify({url:u.origin+u.pathname,format:'mp4',quality:'720p'})
+   });
+   if(!reply.ok)throw new InputError(failure,reply.status===429?429:502);
+   const result=await reply.json();
+   if(!result.success||!result.data?.downloadUrl)throw new InputError(failure,422);
+   const video=publicUrl(result.data.downloadUrl);
+   if(!/^socialkit-downloads\.s3(?:\.[a-z0-9-]+)?\.amazonaws\.com$/.test(video.hostname))throw new InputError(failure,422);
+   return readClipBytes(video,env,failure);
+  }
+ }
  if(['instagram.com','www.instagram.com','m.instagram.com'].includes(host)){
   const post=u.pathname.match(/^\/(reel|reels|p|tv)\/([A-Za-z0-9_-]+)\/?$/);
   if(!post)throw new InputError('Instagramのリールまたは投稿のリンクを入力してください。');
@@ -34,16 +53,7 @@ export async function linkPart(value,env={}){
   // Instagram CDN URLs can be short-lived or restricted to the fetching region.
   // Read the actual video here, then send its bytes to Gemini instead of asking
   // Google to reopen that temporary URL from another region.
-  const clip=await fetch(video.href,{redirect:'manual',signal:AbortSignal.timeout(25000)});
-  if(!clip.ok||!clip.body)throw new InputError(failure,422);
-  const type=(clip.headers.get('content-type')||'').split(';')[0];
-  if(!['video/mp4','video/webm','video/quicktime','application/octet-stream'].includes(type))throw new InputError(failure,422);
-  const cap=50*1024*1024;if(Number(clip.headers.get('content-length'))>cap)throw new InputError('リンク先の動画は50MB以内にしてください。',413);
-  const stream=clip.body.getReader();let length=0;const pieces=[];try{while(true){const {value,done}=await stream.read();if(done)break;length+=value.length;if(length>cap)throw new InputError('リンク先の動画は50MB以内にしてください。',413);pieces.push(value)}}finally{await stream.cancel()}
-  if(!length)throw new InputError(failure,422);
-  if(length>12*1024*1024)return uploadForGemini(new Blob(pieces),type==='application/octet-stream'?'video/mp4':type,env);
-  const bytes=new Uint8Array(await new Blob(pieces).arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
-  return {inlineData:{data:btoa(binary),mimeType:type==='application/octet-stream'?'video/mp4':type}};
+  return readClipBytes(video,env,failure);
  }
  const ext=u.pathname.match(/\.(mp4|webm|mov)$/i)?.[1]?.toLowerCase();
  if(ext)return remotePart(u.href,ext==='webm'?'video/webm':ext==='mov'?'video/quicktime':'video/mp4');
@@ -63,3 +73,16 @@ async function uploadForGemini(blob,mimeType,env){
  }catch(e){await removeGeminiFile(name,env);throw e}
 }
 export async function removeGeminiFile(name,env){if(!/^files\/[A-Za-z0-9_-]+$/.test(name||''))return;try{await fetch('https://generativelanguage.googleapis.com/v1beta/'+name,{method:'DELETE',headers:{'x-goog-api-key':env.GEMINI_API_KEY},signal:AbortSignal.timeout(10000)})}catch{}}
+
+async function readClipBytes(video,env,failure){
+  const clip=await fetch(video.href,{redirect:'manual',signal:AbortSignal.timeout(25000)});
+  if(!clip.ok||!clip.body)throw new InputError(failure,422);
+  const type=(clip.headers.get('content-type')||'').split(';')[0];
+  if(!['video/mp4','video/webm','video/quicktime','application/octet-stream'].includes(type))throw new InputError(failure,422);
+  const cap=50*1024*1024;if(Number(clip.headers.get('content-length'))>cap)throw new InputError('リンク先の動画は50MB以内にしてください。',413);
+  const stream=clip.body.getReader();let length=0;const pieces=[];try{while(true){const {value,done}=await stream.read();if(done)break;length+=value.length;if(length>cap)throw new InputError('リンク先の動画は50MB以内にしてください。',413);pieces.push(value)}}finally{await stream.cancel()}
+  if(!length)throw new InputError(failure,422);
+  if(length>12*1024*1024)return uploadForGemini(new Blob(pieces),type==='application/octet-stream'?'video/mp4':type,env);
+  const bytes=new Uint8Array(await new Blob(pieces).arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+  return {inlineData:{data:btoa(binary),mimeType:type==='application/octet-stream'?'video/mp4':type}};
+}

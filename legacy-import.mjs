@@ -15,7 +15,7 @@ async function upload(){
  function refreshClip(info){
   if(formNode!==$('#uploadForm'))return;
   btn.textContent=info?.configured?'動画を解析してプランを作る':mode==='link'?'リンクを今日の予定に追加':'メモを今日の予定に追加';
-  status.textContent=info?.configured?(info.linkConfigured?'リンクはSupadata、計画はGoogleで処理します。':'公開YouTube・Shorts、動画ファイルはGoogleで解析します。'):'自動解析は現在利用できません。動画内容は解析せず、今日の予定に保存します。';
+  status.textContent=info?.configured?(info.linkConfigured?'リンクはSupadata、計画はGoogleで処理します。':info.socialKit?'Instagram・TikTokの動画はSocialKitで取得し、Googleで解析します。':'公開YouTube・Shorts、動画ファイルはGoogleで解析します。'):'自動解析は現在利用できません。動画内容は解析せず、今日の予定に保存します。';
  }
  config.then(refreshClip);
  const fileLabel=document.createElement('label');

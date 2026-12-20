@@ -38,3 +38,20 @@ test('Shorts observation without Supadata uses Gemini directly',async t=>{
  const r=await handle(req('/api/analyze',{method:'POST',headers:{origin:'https://app.test'},body:f}),{GEMINI_API_KEY:'example'});
  assert.equal(r.status,200);assert.equal((await r.json()).title,observation.title);
 });
+test('optional SocialKit retrieves clips without exposing keys to media host',async t=>{
+ let calls=0;
+ t.mock.method(globalThis,'fetch',async(url,opts)=>{
+  if(++calls%2){
+   assert.match(url,/^https:\/\/api\.socialkit\.dev\/(instagram|tiktok)\/download$/);
+   assert.equal(opts.headers['x-access-key'],'fixture');
+   assert.ok(!opts.body.includes('tracking'));
+   return Response.json({success:true,data:{downloadUrl:'https://socialkit-downloads.s3.amazonaws.com/video.mp4?sig=abc'}});
+  }
+  assert.equal(opts.headers,undefined);assert.equal(opts.redirect,'manual');
+  return new Response('clip',{headers:{'content-type':'video/mp4'}});
+ });
+ for(const url of ['https://www.instagram.com/reel/abc/?tracking=1','https://vm.tiktok.com/abc/']){
+  const r=await linkPart(url,{SOCIALKIT_API_KEY:'fixture'});assert.equal(r.inlineData.data,btoa('clip'));
+ }
+ assert.equal(calls,4);
+});

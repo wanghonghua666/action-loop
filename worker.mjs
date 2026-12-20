@@ -8,7 +8,7 @@ export async function handle(request,env){
  const user=request.headers.get('oai-authenticated-user-id');
  if(url.pathname==='/api/account')return accountState(request,env,user);
  if(env.DB&&url.pathname.startsWith('/api/')&&!user)return json({},401);
- if(url.pathname==='/api/status')return json({configured:!!env.GEMINI_API_KEY,linkConfigured:!!env.SUPADATA_API_KEY});
+ if(url.pathname==='/api/status')return json({configured:!!env.GEMINI_API_KEY,linkConfigured:!!env.SUPADATA_API_KEY,...(env.SOCIALKIT_API_KEY?{socialKit:true}:{})});
  if(url.pathname==='/api/analysis-status'){
   if(request.method!=='POST')return json({error:'POST required'},405);
   if(request.headers.get('origin')!==url.origin)return json({error:'許可されていないリクエストです'},403);
